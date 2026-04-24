@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Directory</title>
+    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
+    <link rel="icon" type="image/x-icon" href="phonebook.ico">
+    <link rel="shortcut icon" href="phonebook.ico">
+    <link rel="apple-touch-icon" href="phonebook.ico">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #fbbf24 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 2000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            animation: slideIn 1s ease-out;
+            padding: 0 30px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin: 0 -30px;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-add-container {
+            padding: 20px 0;
+            background: linear-gradient(to right, #f8fafc, #e2e8f0);
+            border-bottom: 2px solid #fbbf24;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin: 0 -30px;
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+
+        .search-filter-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 400px;
+            flex: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            transform: scale(1.02);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .add-employee-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .add-employee-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .change-password-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .change-password-btn:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .stats {
+            padding: 20px 0;
+            background: linear-gradient(to right, #1e40af, #3b82f6);
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 -30px;
+        }
+
+        .loading {
+            display: block;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========== Full-Screen Loading Overlay ========== */
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 40%, #3b82f6 70%, #fbbf24 100%);
+            background-size: 300% 300%;
+            animation: loaderBgShift 6s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .page-loader.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        @keyframes loaderBgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .loader-orbit {
+            position: relative;
+            width: 130px;
+            height: 130px;
+        }
+
+        .loader-orbit .ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            animation: orbitSpin 1.6s linear infinite;
+        }
+
+        .loader-orbit .ring.r1 {
+            border-top-color: #fbbf24;
+            border-right-color: #fbbf24;
+        }
+
+        .loader-orbit .ring.r2 {
+            inset: 14px;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            animation-duration: 2.2s;
+            animation-direction: reverse;
+        }
+
+        .loader-orbit .ring.r3 {
+            inset: 28px;
+            border-top-color: #93c5fd;
+            border-bottom-color: #93c5fd;
+            animation-duration: 1.2s;
+        }
+
+        .loader-orbit .core {
+            position: absolute;
+            inset: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(6px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            animation: corePulse 1.4s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        @keyframes corePulse {
+            0%, 100% { transform: scale(1);   box-shadow: 0 0 25px rgba(255,255,255,0.4); }
+            50%      { transform: scale(1.12); box-shadow: 0 0 45px rgba(251,191,36,0.7); }
+        }
+
+        .loader-text {
+            color: white;
+            font-size: 1.4em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .loader-text .dot {
+            display: inline-block;
+            animation: dotBounce 1.2s infinite ease-in-out;
+        }
+
+        .loader-text .dot:nth-child(2) { animation-delay: 0.15s; }
+        .loader-text .dot:nth-child(3) { animation-delay: 0.30s; }
+        .loader-text .dot:nth-child(4) { animation-delay: 0.45s; }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.6; }
+            40%           { transform: translateY(-8px); opacity: 1; }
+        }
+
+        .loader-progress {
+            width: 220px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #fbbf24, #ffffff, #fbbf24, transparent);
+            border-radius: 999px;
+            animation: progressSlide 1.4s ease-in-out infinite;
+        }
+
+        @keyframes progressSlide {
+            0%   { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        .loader-subtext {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.95em;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 70vh;
+            position: relative;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin: 20px 0;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tbody tr:nth-child(even) {
+            background: linear-gradient(to right, #f8fafc, #f1f5f9);
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(to right, #fef3c7, #fde68a);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 5;
+            position: relative;
+        }
+
+        tbody tr.birthday-row {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+            color: white;
+            animation: birthdayGlow 2s ease-in-out infinite alternate;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.5);
+            z-index: 10;
+            position: relative;
+        }
+
+        @keyframes birthdayGlow {
+            0% { box-shadow: 0 10px 30px rgba(251, 191, 36, 0.5); }
+            100% { box-shadow: 0 15px 40px rgba(251, 191, 36, 0.8); }
+        }
+
+        .birthday-row td {
+            color: white !important;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            font-size: 14px;
+            border-right: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fbbf24;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .avatar:hover {
+            transform: scale(1.1) rotate(5deg);
+            border-color: #3b82f6;
+        }
+
+        .avatar.birthday-month {
+            animation: vibrate 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes vibrate {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            50% { transform: translateX(2px); }
+            75% { transform: translateX(-1px); }
+            100% { transform: translateX(1px); }
+        }
+
+        .fullname-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .fullname {
+            font-weight: 600;
+            color: #1e40af;
+            font-size: 16px;
+        }
+
+        .job-employment {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .job-description {
+            font-size: 12px;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .employment-status {
+            font-size: 12px;
+            color: #7c3aed;
+            background: #f3e8ff;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .birthday-age {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .birthday {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .age {
+            font-size: 12px;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .address {
+            color: #4b5563;
+            line-height: 1.4;
+        }
+
+        .contact-info {
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.4;
+        }
+
+        .salary-amount {
+            font-size: 15px;
+            font-weight: 600;
+            color: #047857;
+            background: #ecfdf5;
+            padding: 8px 14px;
+            border-radius: 12px;
+            text-align: center;
+            display: inline-block;
+            border: 1px solid #a7f3d0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            min-width: 40px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #6b7280;
+            font-size: 18px;
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 40px;
+            color: #dc2626;
+            background: #fef2f2;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            z-index: 1000;
+        }
+
+        .connection-status.connected {
+            background: #10b981;
+            color: white;
+        }
+
+        .connection-status.disconnected {
+            background: #ef4444;
+            color: white;
+        }
+
+        .birthday-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            z-index: 3000;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: birthdayMessageAnimation 4s ease-in-out forwards;
+            display: none;
+        }
+
+        @keyframes birthdayMessageAnimation {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            80% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #fbbf24;
+            z-index: 2999;
+            pointer-events: none;
+        }
+
+        .confetti:nth-child(odd) {
+            background: #f59e0b;
+        }
+
+        .confetti:nth-child(3n) {
+            background: #3b82f6;
+        }
+
+        .confetti:nth-child(4n) {
+            background: #10b981;
+        }
+
+        .confetti:nth-child(5n) {
+            background: #ef4444;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 95vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.4s ease-out;
+            border: 2px solid rgba(59, 130, 246, 0.2);
+            position: relative;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            transform: scale(1.02);
+        }
+
+        .form-group input:disabled,
+        .form-group select:disabled {
+            background: #f3f4f6;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .password-input-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #3b82f6;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: #f8fafc;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.4);
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 10;
+        }
+
+        .close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .field-info {
+            font-size: 12px;
+            color: #dc2626;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Toast Styles */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            animation: toastSlideIn 0.3s ease-out;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toastSlideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fbbf24;
+            margin: 10px 0;
+            display: block;
+        }
+
+        .avatar-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .use-default-btn {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .use-default-btn:hover {
+            background: linear-gradient(135deg, #4b5563, #374151);
+            transform: translateY(-1px);
+        }
+
+        .action-buttons-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+                padding: 0 15px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+
+            .stats {
+                padding: 15px 0;
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .search-add-container {
+                padding: 15px;
+                flex-direction: column;
+                gap: 15px;
+                margin: 0 -15px;
+            }
+
+            .search-filter-container {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-box {
+                max-width: none;
+                width: 100%;
+            }
+
+            .filter-select {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .action-buttons-container {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .add-employee-btn,
+            .change-password-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            th, td {
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+
+            .avatar {
+                width: 60px;
+                height: 60px;
+            }
+
+            .table-container {
+                padding: 0;
+            }
+
+            .header {
+                margin: 0 -15px;
+            }
+
+            .birthday-message {
+                font-size: 1.8em;
+                padding: 20px 30px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .toast {
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+
+        @keyframes fadeInRow {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInRow 0.5s ease-out forwards;
+        }
+
+        /* ========== Extra UI Animations ========== */
+
+        /* Floating logo in header */
+        .logo {
+            animation: logoFloat 3.5s ease-in-out infinite;
+        }
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50%      { transform: translateY(-6px) rotate(6deg); }
+        }
+
+        /* Header title soft glow */
+        .header h1 {
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Header subtitle slide in */
+        .header p {
+            animation: subtitleIn 0.9s 0.3s ease-out backwards;
+        }
+        @keyframes subtitleIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Button shine sweep on hover */
+        .add-employee-btn,
+        .change-password-btn,
+        .btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .add-employee-btn::after,
+        .change-password-btn::after,
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+        .add-employee-btn:hover::after,
+        .change-password-btn:hover::after,
+        .btn:hover::after {
+            left: 130%;
+        }
+
+        /* Stats panel pulse line */
+        .stats {
+            position: relative;
+        }
+        .stats::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+            background-size: 200% 100%;
+            animation: statsLine 2.5s linear infinite;
+        }
+        @keyframes statsLine {
+            0%   { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Filter & search subtle hover lift */
+        .filter-select:hover,
+        .search-input:hover {
+            border-color: #93c5fd;
+            transform: translateY(-1px);
+        }
+
+        /* Avatar entry pop */
+        .fade-in .avatar {
+            animation: avatarPop 0.6s ease-out backwards;
+        }
+        @keyframes avatarPop {
+            0%   { transform: scale(0.4); opacity: 0; }
+            70%  { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        /* Salary chip gentle pulse */
+        .salary-amount {
+            animation: salaryGlow 3s ease-in-out infinite;
+        }
+        @keyframes salaryGlow {
+            0%, 100% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+            50%      { box-shadow: 0 0 14px rgba(16, 185, 129, 0.35); }
+        }
+
+        /* Action buttons jiggle on hover */
+        .edit-btn:hover, .delete-btn:hover {
+            animation: jiggle 0.4s ease-in-out;
+        }
+        @keyframes jiggle {
+            0%, 100% { transform: rotate(0) scale(1.05); }
+            25%      { transform: rotate(-6deg) scale(1.1); }
+            75%      { transform: rotate(6deg) scale(1.1); }
+        }
+
+        /* Modal content bounce-in */
+        .modal-content {
+            animation: modalPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalPop {
+            0%   { opacity: 0; transform: translateY(-30px) scale(0.92); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Form field staggered fade */
+        .modal-body .form-group {
+            animation: formFieldIn 0.4s ease-out backwards;
+        }
+        .modal-body .form-group:nth-child(1) { animation-delay: 0.05s; }
+        .modal-body .form-group:nth-child(2) { animation-delay: 0.10s; }
+        .modal-body .form-group:nth-child(3) { animation-delay: 0.15s; }
+        .modal-body .form-group:nth-child(4) { animation-delay: 0.20s; }
+        .modal-body .form-group:nth-child(5) { animation-delay: 0.25s; }
+        .modal-body .form-group:nth-child(6) { animation-delay: 0.30s; }
+        @keyframes formFieldIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Number counter shimmer */
+        .stats strong {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        .stats strong.bump {
+            animation: numberBump 0.5s ease;
+        }
+        @keyframes numberBump {
+            0%   { transform: scale(1); color: #ffffff; }
+            50%  { transform: scale(1.4); color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.7); }
+            100% { transform: scale(1); color: #ffffff; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Full-Screen Loading Overlay -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-orbit">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="core">👥</div>
+        </div>
+        <div class="loader-text">
+            Loading Employee Directory<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
+        </div>
+        <div class="loader-progress"></div>
+        <div class="loader-subtext">Preparing your data, please wait</div>
+    </div>
+
+    <div id="connectionStatus" class="connection-status connected">
+        🟢 Employee Directory Loaded
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>
+                    <div class="logo">👥</div>
+                    Employee Directory
+                </h1>
+                <p>Professional database of our employees</p>
+            </div>
+        </div>
+
+        <div class="search-add-container">
+            <div class="search-filter-container">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search by name, address, email, or job...">
+                </div>
+                <select class="filter-select" id="sortFilter">
+                    <option value="firstname">Sort by First Name (A-Z)</option>
+                    <option value="salaryHigh">Sort by Salary (High to Low)</option>
+                    <option value="salaryLow">Sort by Salary (Low to High)</option>
+                </select>
+                <select class="filter-select" id="employmentFilter">
+                    <option value="">All Employment Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Casual">Casual</option>
+                    <option value="Job Order">Job Order</option>
+                </select>
+            </div>
+            <div class="action-buttons-container">
+                <button class="add-employee-btn" onclick="openAddModal()">
+                    ➕ Add Employee
+                </button>
+                <button class="change-password-btn" onclick="openPasswordModal()">
+                    🔑 Change Super Admin Password
+                </button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <p>Total Employees: <strong><span id="totalCount">0</span></strong> | Showing: <strong><span id="showingCount">0</span></strong></p>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading employee data...</p>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;">
+            <h3>❌ Error</h3>
+            <p id="errorText"></p>
+        </div>
+
+        <div class="table-container">
+            <table id="peopleTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Fullname</th>
+                        <th>Birthday & Age</th>
+                        <th>Address</th>
+                        <th>Email & Contact</th>
+                        <th>Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+            <div class="no-results" id="noResults" style="display: none;">
+                <p>🔍 No results found. Try adjusting your search terms.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Birthday Message -->
+    <div id="birthdayMessage" class="birthday-message">
+        🎉 Happy Birthday! 🎂
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 Change Super Admin Password</h2>
+                <span class="close" onclick="closePasswordModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password:</label>
+                        <div class="password-input-container">
+                            <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password:</label>
+                        <div class="password-input-container">
+                            <input type="password" id="newPassword" placeholder="Enter new password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password:</label>
+                        <div class="password-input-container">
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="changePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Add New Employee</h2>
+                <span class="close" onclick="closeAddModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addForm">
+                    <div class="form-group">
+                        <label for="addPassword">Enter Password to Continue:</label>
+                        <div class="password-input-container">
+                            <input type="password" id="addPassword" placeholder="Enter password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('addPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <div id="addFormFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="addAvatarUrl">Avatar URL (Optional):</label>
+                            <input type="url" id="addAvatarUrl" placeholder="Paste image URL" onchange="previewAvatar('add')">
+                            <div class="avatar-controls">
+                                <img id="addAvatarPreview" class="avatar-preview" src="" alt="Avatar Preview">
+                                <button type="button" class="use-default-btn" onclick="useDefaultAvatar('add')">Use Default Avatar</button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addFullName">Full Name:</label>
+                                <input type="text" id="addFullName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="addEmail">Email:</label>
+                                <input type="email" id="addEmail" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addPhone">Phone:</label>
+                                <input type="tel" id="addPhone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="addBirthday">Birthday:</label>
+                                <input type="date" id="addBirthday" required>
+                            </div>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="addHideBirthday">
+                            <label for="addHideBirthday">Hide Birthday in Table</label>
+                        </div>
+                        <div class="form-group">
+                            <label for="addAddress">Address:</label>
+                            <textarea id="addAddress" required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addSalary">Salary:</label>
+                                <input type="number" id="addSalary" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="addGender">Gender:</label>
+                                <select id="addGender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addJobDescription">Job Description:</label>
+                                <input type="text" id="addJobDescription" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="addEmploymentStatus">Employment Status:</label>
+                                <select id="addEmploymentStatus" required>
+                                    <option value="">Select Employment Status</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Casual">Casual</option>
+                                    <option value="Job Order">Job Order</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addUsername">Username:</label>
+                                <input type="text" id="addUsername" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="addUserPassword">User Password:</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="addUserPassword" required>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('addUserPassword')">👁️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="validateAddPassword()">Continue</button>
+                <button type="button" class="btn btn-success" id="addSubmitBtn" onclick="submitAdd()" style="display: none;">Add Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Employee Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Employee</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <div id="editAuthSection">
+                        <div class="form-group">
+                            <label for="editAuthType">Authentication Type:</label>
+                            <select id="editAuthType" onchange="toggleEditAuth()">
+                                <option value="">Select Authentication Type</option>
+                                <option value="superadmin">Super Admin</option>
+                                <option value="blhadmin">Employee Account</option>
+                            </select>
+                        </div>
+                        <div id="superAdminAuth" style="display: none;">
+                            <div class="form-group">
+                                <label for="editSuperPassword">Super Admin Password:</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="editSuperPassword" placeholder="Enter super admin password">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('editSuperPassword')">👁️</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="blhAdminAuth" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editBLHUsername">Username:</label>
+                                    <input type="text" id="editBLHUsername" placeholder="Enter username">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editBLHPassword">Password:</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="editBLHPassword" placeholder="Enter password">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('editBLHPassword')">👁️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="editFormFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="editAvatarUrl">Avatar URL (Optional):</label>
+                            <input type="url" id="editAvatarUrl" placeholder="Paste image URL" onchange="previewAvatar('edit')">
+                            <div class="avatar-controls">
+                                <img id="editAvatarPreview" class="avatar-preview" src="" alt="Avatar Preview">
+                                <button type="button" class="use-default-btn" onclick="useDefaultAvatar('edit')">Use Default Avatar</button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editFullName">Full Name:</label>
+                                <input type="text" id="editFullName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmail">Email:</label>
+                                <input type="email" id="editEmail" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editPhone">Phone:</label>
+                                <input type="tel" id="editPhone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editBirthday">Birthday:</label>
+                                <input type="date" id="editBirthday" required>
+                            </div>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="editHideBirthday">
+                            <label for="editHideBirthday">Hide Birthday in Table</label>
+                        </div>
+                        <div class="form-group">
+                            <label for="editAddress">Address:</label>
+                            <textarea id="editAddress" required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editSalary">Salary:</label>
+                                <input type="number" id="editSalary" min="0" step="0.01" required>
+                                <div class="field-info" id="editSalaryInfo" style="display: none;">Only Super Admin can edit this field</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editGender">Gender:</label>
+                                <select id="editGender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <div class="field-info" id="editGenderInfo" style="display: none;">Only Super Admin can edit this field</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editJobDescription">Job Description:</label>
+                                <input type="text" id="editJobDescription" required>
+                                <div class="field-info" id="editJobDescriptionInfo" style="display: none;">Only Super Admin can edit this field</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmploymentStatus">Employment Status:</label>
+                                <select id="editEmploymentStatus" required>
+                                    <option value="">Select Employment Status</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Casual">Casual</option>
+                                    <option value="Job Order">Job Order</option>
+                                </select>
+                                <div class="field-info" id="editEmploymentStatusInfo" style="display: none;">Only Super Admin can edit this field</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editUsername">Username:</label>
+                                <input type="text" id="editUsername" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editUserPassword">User Password:</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="editUserPassword" required>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('editUserPassword')">👁️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="validateEditAuth()">Authenticate</button>
+                <button type="button" class="btn btn-success" id="editSubmitBtn" onclick="submitEdit()" style="display: none;">Update Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Employee Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🗑️ Delete Employee</h2>
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="deleteAuthSection">
+                    <div class="form-group">
+                        <label for="deleteAuthType">Authentication Type:</label>
+                        <select id="deleteAuthType" onchange="toggleDeleteAuth()">
+                            <option value="">Select Authentication Type</option>
+                            <option value="superadmin">Super Admin</option>
+                            <option value="blhadmin">Employee Account</option>
+                        </select>
+                    </div>
+                    <div id="deleteSuperAdminAuth" style="display: none;">
+                        <div class="form-group">
+                            <label for="deleteSuperPassword">Super Admin Password:</label>
+                            <div class="password-input-container">
+                                <input type="password" id="deleteSuperPassword" placeholder="Enter super admin password">
+                                <button type="button" class="password-toggle" onclick="togglePassword('deleteSuperPassword')">👁️</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="deleteBLHAdminAuth" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="deleteBLHUsername">Username:</label>
+                                <input type="text" id="deleteBLHUsername" placeholder="Enter username">
+                            </div>
+                            <div class="form-group">
+                                <label for="deleteBLHPassword">Password:</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="deleteBLHPassword" placeholder="Enter password">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('deleteBLHPassword')">👁️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="deleteConfirmSection" style="display: none;">
+                    <div style="background: #fef2f2; padding: 20px; border-radius: 12px; border: 2px solid #fecaca;">
+                        <h3 style="color: #dc2626; margin-bottom: 15px;">⚠️ Confirm Deletion</h3>
+                        <p style="color: #374151; margin-bottom: 15px;">You are about to delete the following employee:</p>
+                        <div id="deleteAdminInfo" style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #dc2626;">
+                        </div>
+                        <p style="color: #dc2626; font-weight: 600; margin-top: 15px;">This action cannot be undone!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="validateDeleteAuth()">Authenticate</button>
+                <button type="button" class="btn btn-danger" id="deleteSubmitBtn" onclick="submitDelete()" style="display: none;">Delete Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  STATIC EMPLOYEE DATA (no Firebase, no external database)
+        // ============================================================
+
+        // Default avatar shown when no photo URL is provided
+        const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%231e40af'/><stop offset='100%' stop-color='%233b82f6'/></linearGradient></defs><rect width='100' height='100' fill='url(%23g)'/><circle cx='50' cy='40' r='18' fill='white'/><path d='M20 90 Q50 60 80 90 Z' fill='white'/></svg>";
+
+        let employees = [
+            {
+                id: '1',
+                avatar: 'https://i.pravatar.cc/150?img=12',
+                fullname: 'Maria Santos',
+                email: 'maria.santos@example.com',
+                phone: '+63 917 234 5678',
+                birthday: '1992-04-25',
+                hideBirthday: false,
+                address: '12 Mabini St, Quezon City, Philippines',
+                salary: 28000,
+                gender: 'Female',
+                jobDescription: 'HR Officer',
+                employmentStatus: 'Casual',
+                username: 'msantos',
+                password: 'pass1234'
+            },
+            {
+                id: '2',
+                avatar: 'https://i.pravatar.cc/150?img=33',
+                fullname: 'Juan Dela Cruz',
+                email: 'juan.delacruz@example.com',
+                phone: '+63 918 345 6789',
+                birthday: '1988-07-10',
+                hideBirthday: false,
+                address: '45 Rizal Ave, Makati, Philippines',
+                salary: 35000,
+                gender: 'Male',
+                jobDescription: 'Operations Manager',
+                employmentStatus: 'Active',
+                username: 'jdelacruz',
+                password: 'pass1234'
+            },
+            {
+                id: '3',
+                avatar: 'https://i.pravatar.cc/150?img=47',
+                fullname: 'Ana Reyes',
+                email: 'ana.reyes@example.com',
+                phone: '+63 919 456 7890',
+                birthday: '1995-12-03',
+                hideBirthday: false,
+                address: '7 Bonifacio St, Pasig, Philippines',
+                salary: 22000,
+                gender: 'Female',
+                jobDescription: 'Marketing Specialist',
+                employmentStatus: 'Job Order',
+                username: 'areyes',
+                password: 'pass1234'
+            },
+            {
+                id: '4',
+                avatar: 'https://i.pravatar.cc/150?img=53',
+                fullname: 'Carlos Mendoza',
+                email: 'carlos.mendoza@example.com',
+                phone: '+63 920 567 8901',
+                birthday: '1985-02-18',
+                hideBirthday: true,
+                address: '99 Aguinaldo St, Taguig, Philippines',
+                salary: 40000,
+                gender: 'Male',
+                jobDescription: 'IT Administrator',
+                employmentStatus: 'Active',
+                username: 'cmendoza',
+                password: 'pass1234'
+            },
+            {
+                id: '5',
+                avatar: 'https://i.pravatar.cc/150?img=68',
+                fullname: 'Liza Garcia',
+                email: 'liza.garcia@example.com',
+                phone: '+63 921 678 9012',
+                birthday: '1993-09-22',
+                hideBirthday: false,
+                address: '23 Luna St, Mandaluyong, Philippines',
+                salary: 26500,
+                gender: 'Female',
+                jobDescription: 'Accountant',
+                employmentStatus: 'Casual',
+                username: 'lgarcia',
+                password: 'pass1234'
+            },
+            {
+                id: '6',
+                avatar: 'https://i.pravatar.cc/150?img=15',
+                fullname: 'Mark Tan',
+                email: 'mark.tan@example.com',
+                phone: '+63 922 789 0123',
+                birthday: '1990-04-30',
+                hideBirthday: false,
+                address: '88 Del Pilar St, Caloocan, Philippines',
+                salary: 30000,
+                gender: 'Male',
+                jobDescription: 'Customer Service Lead',
+                employmentStatus: 'Job Order',
+                username: 'mtan',
+                password: 'pass1234'
+            },
+            {
+                id: '7',
+                avatar: 'https://i.pravatar.cc/150?img=20',
+                fullname: 'Grace Lim',
+                email: 'grace.lim@example.com',
+                phone: '+63 923 890 1234',
+                birthday: '1987-11-08',
+                hideBirthday: false,
+                address: '5 Quirino Highway, Manila, Philippines',
+                salary: 32000,
+                gender: 'Female',
+                jobDescription: 'Project Coordinator',
+                employmentStatus: 'Active',
+                username: 'glim',
+                password: 'pass1234'
+            }
+        ];
+
+        let filteredEmployees = [];
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let isEditingSuperAdmin = false;
+        let systemPassword = 'blhadmin2026'; // Default super admin password
+        let nextId = employees.length + 1;
+
+        // ============================================================
+        //  PASSWORD CHANGE
+        // ============================================================
+        window.openPasswordModal = function() {
+            document.getElementById('passwordModal').style.display = 'block';
+            document.getElementById('passwordForm').reset();
+        };
+
+        window.closePasswordModal = function() {
+            document.getElementById('passwordModal').style.display = 'none';
+        };
+
+        window.changePassword = function() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (currentPassword !== systemPassword) {
+                showToast('Current password is incorrect!', 'error');
+                return;
+            }
+            if (newPassword.length < 6) {
+                showToast('New password must be at least 6 characters long!', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showToast('New password and confirmation do not match!', 'error');
+                return;
+            }
+
+            systemPassword = newPassword;
+            showToast('Password changed successfully!', 'success');
+            closePasswordModal();
+        };
+
+        // ============================================================
+        //  AVATAR HELPERS
+        // ============================================================
+        function convertGoogleDriveUrl(url) {
+            if (!url) return null;
+            const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveMatch) {
+                const fileId = driveMatch[1];
+                return `https://drive.google.com/uc?export=view&id=${fileId}`;
+            }
+            return url;
+        }
+
+        window.previewAvatar = function(mode) {
+            const urlInput = document.getElementById(mode + 'AvatarUrl');
+            const preview = document.getElementById(mode + 'AvatarPreview');
+
+            const url = urlInput.value.trim();
+            if (url) {
+                const convertedUrl = convertGoogleDriveUrl(url);
+                const testImg = new Image();
+                testImg.onload = function() {
+                    preview.src = convertedUrl;
+                };
+                testImg.onerror = function() {
+                    preview.src = DEFAULT_AVATAR;
+                    showToast('Invalid image URL. Using default avatar.', 'warning');
+                };
+                testImg.src = convertedUrl;
+            } else {
+                preview.src = DEFAULT_AVATAR;
+            }
+        };
+
+        window.useDefaultAvatar = function(mode) {
+            document.getElementById(mode + 'AvatarUrl').value = '';
+            document.getElementById(mode + 'AvatarPreview').src = DEFAULT_AVATAR;
+        };
+
+        // ============================================================
+        //  TOASTS
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icon = type === 'success' ? '✅' :
+                         type === 'error' ? '❌' :
+                         type === 'warning' ? '⚠️' : 'ℹ️';
+
+            toast.innerHTML = `${icon} ${message}`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'toastSlideOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // ============================================================
+        //  DATE / AGE / BIRTHDAY HELPERS
+        // ============================================================
+        function calculateAge(birthday) {
+            if (!birthday) return 'N/A';
+            const birthDate = new Date(birthday);
+            if (isNaN(birthDate)) return 'N/A';
+
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        function formatDate(date) {
+            if (!date) return 'N/A';
+            const dateObj = new Date(date);
+            if (isNaN(dateObj)) return 'N/A';
+            return dateObj.toLocaleDateString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+
+        function formatDateForInput(date) {
+            if (!date) return '';
+            const dateObj = new Date(date);
+            if (isNaN(dateObj)) return '';
+            return dateObj.toISOString().split('T')[0];
+        }
+
+        function formatSalary(value) {
+            const num = Number(value) || 0;
+            return '₱ ' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function isBirthday(birthday) {
+            if (!birthday) return false;
+            const birthDate = new Date(birthday);
+            if (isNaN(birthDate)) return false;
+            const today = new Date();
+            return today.getMonth() === birthDate.getMonth() && today.getDate() === birthDate.getDate();
+        }
+
+        function isBirthMonth(birthday) {
+            if (!birthday) return false;
+            const birthDate = new Date(birthday);
+            if (isNaN(birthDate)) return false;
+            const today = new Date();
+            return today.getMonth() === birthDate.getMonth();
+        }
+
+        function createConfetti() {
+            const colors = ['#fbbf24', '#f59e0b', '#3b82f6', '#10b981', '#ef4444'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                const dur = (Math.random() * 3 + 2) + 's';
+                const delay = (Math.random() * 2) + 's';
+                confetti.style.animation = `confetti-fall ${dur} ${delay} ease-out forwards`;
+                document.body.appendChild(confetti);
+                setTimeout(() => {
+                    if (confetti.parentNode) confetti.parentNode.removeChild(confetti);
+                }, 5000);
+            }
+        }
+
+        function showBirthdayMessage(birthdayPeople) {
+            const birthdayMessage = document.getElementById('birthdayMessage');
+            if (birthdayPeople.length === 1) {
+                birthdayMessage.innerHTML = `🎉 Happy Birthday ${birthdayPeople[0].fullname}! 🎂`;
+            } else if (birthdayPeople.length === 2) {
+                birthdayMessage.innerHTML = `🎉 Happy Birthday ${birthdayPeople[0].fullname} & ${birthdayPeople[1].fullname}! 🎂`;
+            } else if (birthdayPeople.length > 2) {
+                const names = birthdayPeople.map(p => p.fullname).join(', ');
+                birthdayMessage.innerHTML = `🎉 Happy Birthday ${names}! 🎂`;
+            }
+            birthdayMessage.style.display = 'block';
+            setTimeout(() => {
+                birthdayMessage.style.display = 'none';
+            }, 4000);
+        }
+
+        function checkBirthdays() {
+            const birthdayPeople = employees.filter(p => isBirthday(p.birthday));
+            if (birthdayPeople.length > 0) {
+                createConfetti();
+                showBirthdayMessage(birthdayPeople);
+            }
+        }
+
+        function getFirstName(fullName) {
+            if (!fullName) return '';
+            return fullName.split(' ')[0];
+        }
+
+        // ============================================================
+        //  RENDER + FILTER + SORT
+        // ============================================================
+        function renderTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            const table = document.getElementById('peopleTable');
+            const noResults = document.getElementById('noResults');
+
+            tableBody.innerHTML = '';
+
+            if (data.length === 0) {
+                table.style.display = 'none';
+                noResults.style.display = 'block';
+                document.getElementById('showingCount').textContent = '0';
+                return;
+            }
+
+            table.style.display = 'table';
+            noResults.style.display = 'none';
+
+            data.forEach((person, index) => {
+                const row = document.createElement('tr');
+                row.classList.add('fade-in');
+                row.style.animationDelay = `${index * 0.05}s`;
+
+                if (isBirthday(person.birthday)) {
+                    row.classList.add('birthday-row');
+                }
+
+                const avatarClass = isBirthMonth(person.birthday) ? 'avatar birthday-month' : 'avatar';
+                const avatarUrl = person.avatar ? convertGoogleDriveUrl(person.avatar) : DEFAULT_AVATAR;
+
+                const birthdayDisplay = person.hideBirthday ?
+                    '<div class="birthday-age"><div class="birthday">Not Available</div><div class="age">Not Available</div></div>' :
+                    `<div class="birthday-age"><div class="birthday">${formatDate(person.birthday)}</div><div class="age">${calculateAge(person.birthday)} years old</div></div>`;
+
+                row.innerHTML = `
+                    <td><img src="${avatarUrl}" alt="${person.fullname || 'Employee'}" class="${avatarClass}" onerror="this.src='${DEFAULT_AVATAR}'"></td>
+                    <td>
+                        <div class="fullname-info">
+                            <div class="fullname">${person.fullname || 'N/A'}</div>
+                            <div class="job-employment">
+                                <div class="job-description">${person.jobDescription || 'N/A'}</div>
+                                <div class="employment-status">${person.employmentStatus || 'N/A'}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${birthdayDisplay}</td>
+                    <td><div class="address">${person.address || 'N/A'}</div></td>
+                    <td>
+                        <div class="contact-info">
+                            <div>📧 ${person.email || 'N/A'}</div>
+                            <div>📞 ${person.phone || 'N/A'}</div>
+                        </div>
+                    </td>
+                    <td><div class="salary-amount">${formatSalary(person.salary)}</div></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="edit-btn" onclick="openEditModal('${person.id}')" title="Edit Employee">✏️</button>
+                            <button class="delete-btn" onclick="openDeleteModal('${person.id}')" title="Delete Employee">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            const showingEl = document.getElementById('showingCount');
+            showingEl.textContent = data.length;
+            if (typeof bumpCount === 'function') bumpCount(showingEl);
+            filteredEmployees = data;
+        }
+
+        function sortEmployees(data, sortType) {
+            return data.sort((a, b) => {
+                if (sortType === 'firstname') {
+                    const firstNameA = getFirstName(a.fullname || '').toLowerCase();
+                    const firstNameB = getFirstName(b.fullname || '').toLowerCase();
+                    return firstNameA.localeCompare(firstNameB);
+                } else if (sortType === 'salaryHigh') {
+                    return (Number(b.salary) || 0) - (Number(a.salary) || 0);
+                } else if (sortType === 'salaryLow') {
+                    return (Number(a.salary) || 0) - (Number(b.salary) || 0);
+                }
+                return 0;
+            });
+        }
+
+        function filterEmployees(searchTerm) {
+            let filtered = [...employees];
+
+            const employmentFilter = document.getElementById('employmentFilter').value;
+            if (employmentFilter) {
+                filtered = filtered.filter(emp => emp.employmentStatus === employmentFilter);
+            }
+
+            if (searchTerm.trim()) {
+                const term = searchTerm.toLowerCase();
+                filtered = filtered.filter(emp => {
+                    const fullname = (emp.fullname || '').toLowerCase();
+                    const address = (emp.address || '').toLowerCase();
+                    const email = (emp.email || '').toLowerCase();
+                    const job = (emp.jobDescription || '').toLowerCase();
+                    return fullname.includes(term) ||
+                           address.includes(term) ||
+                           email.includes(term) ||
+                           job.includes(term);
+                });
+            }
+
+            const sortType = document.getElementById('sortFilter').value;
+            filtered = sortEmployees(filtered, sortType);
+
+            renderTable(filtered);
+        }
+
+        function bumpCount(el) {
+            if (!el) return;
+            el.classList.remove('bump');
+            void el.offsetWidth; // restart animation
+            el.classList.add('bump');
+        }
+
+        function hidePageLoader() {
+            const loader = document.getElementById('pageLoader');
+            if (loader) {
+                loader.classList.add('hide');
+                setTimeout(() => { loader.style.display = 'none'; }, 700);
+            }
+        }
+
+        function loadEmployees() {
+            document.getElementById('loading').style.display = 'block';
+
+            // Show the full-screen loader for a moment so the animation is visible
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                const totalEl = document.getElementById('totalCount');
+                totalEl.textContent = employees.length;
+                bumpCount(totalEl);
+
+                const sorted = sortEmployees([...employees], 'firstname');
+                renderTable(sorted);
+                bumpCount(document.getElementById('showingCount'));
+                checkBirthdays();
+                hidePageLoader();
+                showToast('Employee data loaded successfully!', 'success');
+            }, 1400);
+        }
+
+        // ============================================================
+        //  MODAL OPEN / CLOSE
+        // ============================================================
+        window.openAddModal = function() {
+            document.getElementById('addModal').style.display = 'block';
+            document.getElementById('addForm').reset();
+            document.getElementById('addFormFields').style.display = 'none';
+            document.getElementById('addSubmitBtn').style.display = 'none';
+            document.querySelector('#addModal .btn-primary').style.display = 'inline-flex';
+            document.getElementById('addAvatarPreview').src = DEFAULT_AVATAR;
+        };
+
+        window.closeAddModal = function() {
+            document.getElementById('addModal').style.display = 'none';
+        };
+
+        window.openEditModal = function(id) {
+            currentEditId = id;
+            const emp = employees.find(a => a.id === id);
+            if (emp) {
+                document.getElementById('editModal').style.display = 'block';
+                document.getElementById('editForm').reset();
+                document.getElementById('editFormFields').style.display = 'none';
+                document.getElementById('editSubmitBtn').style.display = 'none';
+                document.querySelector('#editModal .btn-primary').style.display = 'inline-flex';
+                document.getElementById('editAuthType').value = '';
+                document.getElementById('superAdminAuth').style.display = 'none';
+                document.getElementById('blhAdminAuth').style.display = 'none';
+                document.getElementById('editAvatarPreview').src = DEFAULT_AVATAR;
+                isEditingSuperAdmin = false;
+            }
+        };
+
+        window.closeEditModal = function() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditId = null;
+            isEditingSuperAdmin = false;
+        };
+
+        window.openDeleteModal = function(id) {
+            currentDeleteId = id;
+            const emp = employees.find(a => a.id === id);
+            if (emp) {
+                document.getElementById('deleteModal').style.display = 'block';
+                document.getElementById('deleteAuthType').value = '';
+                document.getElementById('deleteSuperAdminAuth').style.display = 'none';
+                document.getElementById('deleteBLHAdminAuth').style.display = 'none';
+                document.getElementById('deleteConfirmSection').style.display = 'none';
+                document.getElementById('deleteSubmitBtn').style.display = 'none';
+                document.querySelector('#deleteModal .btn-primary').style.display = 'inline-flex';
+            }
+        };
+
+        window.closeDeleteModal = function() {
+            document.getElementById('deleteModal').style.display = 'none';
+            currentDeleteId = null;
+        };
+
+        window.togglePassword = function(inputId) {
+            const input = document.getElementById(inputId);
+            const toggle = input.nextElementSibling;
+            if (input.type === 'password') {
+                input.type = 'text';
+                toggle.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                toggle.textContent = '👁️';
+            }
+        };
+
+        // ============================================================
+        //  ADD EMPLOYEE
+        // ============================================================
+        window.validateAddPassword = function() {
+            const password = document.getElementById('addPassword').value;
+            if (password === systemPassword) {
+                document.getElementById('addFormFields').style.display = 'block';
+                document.getElementById('addSubmitBtn').style.display = 'inline-flex';
+                document.querySelector('#addModal .btn-primary').style.display = 'none';
+                showToast('Password validated! Please fill in the employee details.', 'success');
+            } else {
+                showToast('Invalid password! Please try again.', 'error');
+            }
+        };
+
+        window.submitAdd = function() {
+            try {
+                const avatarUrl = document.getElementById('addAvatarUrl').value.trim();
+
+                const newEmployee = {
+                    id: String(nextId++),
+                    avatar: avatarUrl || null,
+                    fullname: document.getElementById('addFullName').value,
+                    email: document.getElementById('addEmail').value,
+                    phone: document.getElementById('addPhone').value,
+                    birthday: document.getElementById('addBirthday').value,
+                    hideBirthday: document.getElementById('addHideBirthday').checked,
+                    address: document.getElementById('addAddress').value,
+                    salary: parseFloat(document.getElementById('addSalary').value) || 0,
+                    gender: document.getElementById('addGender').value,
+                    jobDescription: document.getElementById('addJobDescription').value,
+                    employmentStatus: document.getElementById('addEmploymentStatus').value,
+                    username: document.getElementById('addUsername').value,
+                    password: document.getElementById('addUserPassword').value
+                };
+
+                if (!newEmployee.fullname || !newEmployee.email || !newEmployee.phone ||
+                    !newEmployee.birthday || !newEmployee.address || !newEmployee.gender ||
+                    !newEmployee.jobDescription || !newEmployee.employmentStatus ||
+                    !newEmployee.username || !newEmployee.password) {
+                    showToast('Please fill in all required fields.', 'warning');
+                    return;
+                }
+
+                employees.push(newEmployee);
+                document.getElementById('totalCount').textContent = employees.length;
+                filterEmployees(document.getElementById('searchInput').value);
+
+                showToast('Employee added successfully!', 'success');
+                closeAddModal();
+            } catch (error) {
+                showToast('Error adding employee: ' + error.message, 'error');
+            }
+        };
+
+        // ============================================================
+        //  EDIT EMPLOYEE
+        // ============================================================
+        window.toggleEditAuth = function() {
+            const authType = document.getElementById('editAuthType').value;
+            document.getElementById('superAdminAuth').style.display = authType === 'superadmin' ? 'block' : 'none';
+            document.getElementById('blhAdminAuth').style.display = authType === 'blhadmin' ? 'block' : 'none';
+        };
+
+        window.validateEditAuth = function() {
+            const authType = document.getElementById('editAuthType').value;
+
+            if (authType === 'superadmin') {
+                const password = document.getElementById('editSuperPassword').value;
+                if (password === systemPassword) {
+                    isEditingSuperAdmin = true;
+                    showEditForm();
+                } else {
+                    showToast('Invalid super admin password!', 'error');
+                }
+            } else if (authType === 'blhadmin') {
+                const username = document.getElementById('editBLHUsername').value;
+                const password = document.getElementById('editBLHPassword').value;
+                const found = employees.find(a => a.username === username && a.password === password);
+                if (found) {
+                    isEditingSuperAdmin = false;
+                    showEditForm();
+                } else {
+                    showToast('Invalid employee credentials!', 'error');
+                }
+            } else {
+                showToast('Please select an authentication type!', 'warning');
+            }
+        };
+
+        function showEditForm() {
+            const emp = employees.find(a => a.id === currentEditId);
+            if (!emp) return;
+
+            document.getElementById('editAvatarUrl').value = emp.avatar || '';
+            document.getElementById('editAvatarPreview').src = emp.avatar ? convertGoogleDriveUrl(emp.avatar) : DEFAULT_AVATAR;
+            document.getElementById('editFullName').value = emp.fullname || '';
+            document.getElementById('editEmail').value = emp.email || '';
+            document.getElementById('editPhone').value = emp.phone || '';
+            document.getElementById('editBirthday').value = formatDateForInput(emp.birthday);
+            document.getElementById('editHideBirthday').checked = emp.hideBirthday || false;
+            document.getElementById('editAddress').value = emp.address || '';
+            document.getElementById('editSalary').value = emp.salary || 0;
+            document.getElementById('editGender').value = emp.gender || '';
+            document.getElementById('editJobDescription').value = emp.jobDescription || '';
+            document.getElementById('editEmploymentStatus').value = emp.employmentStatus || '';
+            document.getElementById('editUsername').value = emp.username || '';
+            document.getElementById('editUserPassword').value = emp.password || '';
+
+            // Field restrictions: only Super Admin can edit these
+            const restrictedFields = ['editSalary', 'editGender', 'editJobDescription', 'editEmploymentStatus'];
+            const infoFields = ['editSalaryInfo', 'editGenderInfo', 'editJobDescriptionInfo', 'editEmploymentStatusInfo'];
+
+            restrictedFields.forEach((fieldId, index) => {
+                const field = document.getElementById(fieldId);
+                const info = document.getElementById(infoFields[index]);
+                field.disabled = !isEditingSuperAdmin;
+                info.style.display = isEditingSuperAdmin ? 'none' : 'block';
+            });
+
+            document.getElementById('editFormFields').style.display = 'block';
+            document.getElementById('editSubmitBtn').style.display = 'inline-flex';
+            document.querySelector('#editModal .btn-primary').style.display = 'none';
+            showToast('Authentication successful! You can now edit the employee.', 'success');
+        }
+
+        window.submitEdit = function() {
+            try {
+                const idx = employees.findIndex(a => a.id === currentEditId);
+                if (idx === -1) {
+                    showToast('Employee not found!', 'error');
+                    return;
+                }
+                const original = employees[idx];
+
+                if (!isEditingSuperAdmin) {
+                    const currentSalary = parseFloat(document.getElementById('editSalary').value) || 0;
+                    const currentGender = document.getElementById('editGender').value;
+                    const currentJob = document.getElementById('editJobDescription').value;
+                    const currentEmployment = document.getElementById('editEmploymentStatus').value;
+
+                    if (currentSalary !== (Number(original.salary) || 0) ||
+                        currentGender !== (original.gender || '') ||
+                        currentJob !== (original.jobDescription || '') ||
+                        currentEmployment !== (original.employmentStatus || '')) {
+                        showToast('You cannot edit Salary, Gender, Job Description, or Employment Status!', 'error');
+                        return;
+                    }
+                }
+
+                const avatarUrl = document.getElementById('editAvatarUrl').value.trim();
+
+                const updated = {
+                    ...original,
+                    avatar: avatarUrl || null,
+                    fullname: document.getElementById('editFullName').value,
+                    email: document.getElementById('editEmail').value,
+                    phone: document.getElementById('editPhone').value,
+                    birthday: document.getElementById('editBirthday').value,
+                    hideBirthday: document.getElementById('editHideBirthday').checked,
+                    address: document.getElementById('editAddress').value,
+                    username: document.getElementById('editUsername').value,
+                    password: document.getElementById('editUserPassword').value
+                };
+
+                if (isEditingSuperAdmin) {
+                    updated.salary = parseFloat(document.getElementById('editSalary').value) || 0;
+                    updated.gender = document.getElementById('editGender').value;
+                    updated.jobDescription = document.getElementById('editJobDescription').value;
+                    updated.employmentStatus = document.getElementById('editEmploymentStatus').value;
+                }
+
+                employees[idx] = updated;
+                filterEmployees(document.getElementById('searchInput').value);
+
+                showToast('Employee updated successfully!', 'success');
+                closeEditModal();
+            } catch (error) {
+                showToast('Error updating employee: ' + error.message, 'error');
+            }
+        };
+
+        // ============================================================
+        //  DELETE EMPLOYEE
+        // ============================================================
+        window.toggleDeleteAuth = function() {
+            const authType = document.getElementById('deleteAuthType').value;
+            document.getElementById('deleteSuperAdminAuth').style.display = authType === 'superadmin' ? 'block' : 'none';
+            document.getElementById('deleteBLHAdminAuth').style.display = authType === 'blhadmin' ? 'block' : 'none';
+        };
+
+        window.validateDeleteAuth = function() {
+            const authType = document.getElementById('deleteAuthType').value;
+
+            if (authType === 'superadmin') {
+                const password = document.getElementById('deleteSuperPassword').value;
+                if (password === systemPassword) {
+                    showDeleteConfirm();
+                } else {
+                    showToast('Invalid super admin password!', 'error');
+                }
+            } else if (authType === 'blhadmin') {
+                const username = document.getElementById('deleteBLHUsername').value;
+                const password = document.getElementById('deleteBLHPassword').value;
+                const found = employees.find(a => a.username === username && a.password === password);
+                if (found) {
+                    showDeleteConfirm();
+                } else {
+                    showToast('Invalid employee credentials!', 'error');
+                }
+            } else {
+                showToast('Please select an authentication type!', 'warning');
+            }
+        };
+
+        function showDeleteConfirm() {
+            const emp = employees.find(a => a.id === currentDeleteId);
+            if (emp) {
+                document.getElementById('deleteAdminInfo').innerHTML = `
+                    <strong>Name:</strong> ${emp.fullname || 'N/A'}<br>
+                    <strong>Email:</strong> ${emp.email || 'N/A'}<br>
+                    <strong>Username:</strong> ${emp.username || 'N/A'}<br>
+                    <strong>Salary:</strong> ${formatSalary(emp.salary)}<br>
+                    <strong>Job Description:</strong> ${emp.jobDescription || 'N/A'}
+                `;
+                document.getElementById('deleteConfirmSection').style.display = 'block';
+                document.getElementById('deleteSubmitBtn').style.display = 'inline-flex';
+                document.querySelector('#deleteModal .btn-primary').style.display = 'none';
+                showToast('Authentication successful! Please confirm deletion.', 'success');
+            }
+        }
+
+        window.submitDelete = function() {
+            try {
+                const idx = employees.findIndex(a => a.id === currentDeleteId);
+                if (idx === -1) {
+                    showToast('Employee not found!', 'error');
+                    return;
+                }
+                employees.splice(idx, 1);
+                document.getElementById('totalCount').textContent = employees.length;
+                filterEmployees(document.getElementById('searchInput').value);
+                showToast('Employee deleted successfully!', 'success');
+                closeDeleteModal();
+            } catch (error) {
+                showToast('Error deleting employee: ' + error.message, 'error');
+            }
+        };
+
+        // ============================================================
+        //  EVENT LISTENERS
+        // ============================================================
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            filterEmployees(e.target.value);
+        });
+
+        document.getElementById('sortFilter').addEventListener('change', () => {
+            filterEmployees(document.getElementById('searchInput').value);
+        });
+
+        document.getElementById('employmentFilter').addEventListener('change', () => {
+            filterEmployees(document.getElementById('searchInput').value);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                if (e.target.id === 'addModal') closeAddModal();
+                if (e.target.id === 'editModal') closeEditModal();
+                if (e.target.id === 'deleteModal') closeDeleteModal();
+                if (e.target.id === 'passwordModal') closePasswordModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('addModal').style.display === 'block') closeAddModal();
+                if (document.getElementById('editModal').style.display === 'block') closeEditModal();
+                if (document.getElementById('deleteModal').style.display === 'block') closeDeleteModal();
+                if (document.getElementById('passwordModal').style.display === 'block') closePasswordModal();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEmployees();
+        });
+
+        // Hide connection status badge after a short while
+        setTimeout(() => {
+            const statusElement = document.getElementById('connectionStatus');
+            if (statusElement) statusElement.style.display = 'none';
+        }, 3000);
+    </script>
+
+    <script>
+        // Disable right-click context menu
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+Shift+C
+        document.addEventListener('keydown', function(e) {
+            if (e.keyCode === 123) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 73) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 74) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.keyCode === 85) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 67) { e.preventDefault(); return false; }
+        });
+
+        // Disable text selection
+        document.onselectstart = function() { return false; };
+
+        // Disable drag
+        document.ondragstart = function() { return false; };
+
+        // Clear console periodically
+        setInterval(function() { console.clear(); }, 1000);
+
+        // Override console methods
+        (function() {
+            console.log = function() {};
+            console.warn = function() {};
+            console.error = function() {};
+        })();
+    </script>
+</body>
+</html>
