@@ -409,7 +409,7 @@
         }
 
         .table-container {
-            overflow-x: auto;
+            overflow-x: hidden;
             max-height: 70vh;
             position: relative;
             padding: 0;
@@ -420,6 +420,7 @@
             border-collapse: collapse;
             background: white;
             margin: 20px 0;
+            table-layout: fixed;
         }
 
         thead {
@@ -431,14 +432,15 @@
         }
 
         th {
-            padding: 20px 15px;
+            padding: 10px 6px;
             text-align: left;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
             border-right: 1px solid rgba(255, 255, 255, 0.1);
-            white-space: nowrap;
+            white-space: normal;
+            word-break: break-word;
         }
 
         tbody tr {
@@ -479,15 +481,17 @@
         }
 
         td {
-            padding: 15px;
-            font-size: 14px;
+            padding: 8px 6px;
+            font-size: 12px;
             border-right: 1px solid #e5e7eb;
             vertical-align: middle;
+            word-break: break-word;
+            overflow: hidden;
         }
 
         .avatar {
-            width: 70px;
-            height: 70px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             object-fit: cover;
             border: 3px solid #fbbf24;
@@ -521,7 +525,7 @@
         .fullname {
             font-weight: 600;
             color: #1e40af;
-            font-size: 16px;
+            font-size: 13px;
         }
 
         .job-employment {
@@ -576,19 +580,37 @@
         .contact-info {
             font-size: 13px;
             color: #4b5563;
-            line-height: 1.4;
+            line-height: 1.6;
         }
 
-        .salary-amount {
-            font-size: 15px;
-            font-weight: 600;
-            color: #047857;
-            background: #ecfdf5;
-            padding: 8px 14px;
-            border-radius: 12px;
-            text-align: center;
-            display: inline-block;
-            border: 1px solid #a7f3d0;
+        /* ---- Copy Button ---- */
+        .copy-btn {
+            background: none;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            padding: 1px 5px;
+            margin-left: 4px;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            vertical-align: middle;
+            line-height: 1.4;
+            display: inline-flex;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .copy-btn:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            transform: scale(1.1);
+        }
+        .copy-btn.copied {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
         }
 
         .action-buttons {
@@ -1110,6 +1132,169 @@
             align-items: center;
         }
 
+        /* ---- Reading Corner table cell ---- */
+        .reading-corner {
+            font-size: 0.85em;
+            line-height: 1.5;
+            text-align: center;
+        }
+        .rc-status {
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+        .rc-status.not-equipped {
+            color: #6b7280;
+            background: #f3f4f6;
+        }
+        /* rc-name: shows the actual BLHRC status value */
+        .rc-name {
+            font-weight: 700;
+            font-size: 11px;
+            color: #065f46;
+            background: #d1fae5;
+            padding: 2px 6px;
+            border-radius: 8px;
+            display: inline-block;
+            letter-spacing: 0.3px;
+            word-break: break-word;
+            max-width: 100%;
+        }
+        /* Red badge for "Not Equipped" */
+        .rc-name.not-equipped {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+        .rc-date {
+            color: #6b7280;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        /* Column widths for fixed layout */
+        table th:nth-child(1)  { width: 54px;  } /* Photo */
+        table th:nth-child(2)  { width: 13%;   } /* Fullname */
+        table th:nth-child(3)  { width: 10%;   } /* Birthday */
+        table th:nth-child(4)  { width: 12%;   } /* Address */
+        table th:nth-child(5)  { width: 12%;   } /* Email & Contact */
+        table th:nth-child(6)  { width: 8%;    } /* Establishment */
+        table th:nth-child(7)  { width: 8%;    } /* Estab Date */
+        table th:nth-child(8)  { width: 5%;    } /* Total Unit */
+        table th:nth-child(9)  { width: 7%;    } /* Target/Half */
+        table th:nth-child(10) { width: 7%;    } /* Total No/Half */
+        table th:nth-child(11) { width: 8%;    } /* Reading Corner */
+        table th:nth-child(12) { width: 6%;    } /* Actions */
+
+        /* ---- Image size warning note ---- */
+        .file-hint {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* ---- Photo Lightbox ---- */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            animation: lightboxFadeIn 0.25s ease-out;
+        }
+        .lightbox.open {
+            display: flex;
+        }
+        @keyframes lightboxFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .lightbox-img {
+            max-width: 88vw;
+            max-height: 88vh;
+            border-radius: 18px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7),
+                        0 0 0 3px rgba(251, 191, 36, 0.6);
+            object-fit: contain;
+            cursor: default;
+            animation: lightboxZoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        @keyframes lightboxZoomIn {
+            from { transform: scale(0.55); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 22px;
+            right: 28px;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, transform 0.2s ease;
+            z-index: 5001;
+        }
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1) rotate(90deg);
+        }
+        .lightbox-name {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1.15em;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.55);
+            padding: 8px 22px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            white-space: nowrap;
+            max-width: 90vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ---- Enhanced Confetti ---- */
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 4999;
+            pointer-events: none;
+            opacity: 1;
+            border-radius: 2px;
+        }
+        @keyframes confetti-fall-left {
+            0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(800deg) translateX(-80px); opacity: 0; }
+        }
+        @keyframes confetti-fall-right {
+            0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(-800deg) translateX(80px); opacity: 0; }
+        }
+        @keyframes confetti-fall-straight {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+        }
+
         @media (max-width: 768px) {
             .container {
                 margin: 10px;
@@ -1315,15 +1500,6 @@
             100% { transform: scale(1); }
         }
 
-        /* Salary chip gentle pulse */
-        .salary-amount {
-            animation: salaryGlow 3s ease-in-out infinite;
-        }
-        @keyframes salaryGlow {
-            0%, 100% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
-            50%      { box-shadow: 0 0 14px rgba(16, 185, 129, 0.35); }
-        }
-
         /* Action buttons jiggle on hover */
         .edit-btn:hover, .delete-btn:hover {
             animation: jiggle 0.4s ease-in-out;
@@ -1408,12 +1584,13 @@
             <div class="search-filter-container">
                 <div class="search-box">
                     <span class="search-icon">🔍</span>
-                    <input type="text" class="search-input" id="searchInput" placeholder="Search by name, address, email, or job...">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search by name, address, email, job, or establishment...">
                 </div>
                 <select class="filter-select" id="sortFilter">
-                    <option value="firstname">Sort by First Name (A-Z)</option>
-                    <option value="salaryHigh">Sort by Salary (High to Low)</option>
-                    <option value="salaryLow">Sort by Salary (Low to High)</option>
+                    <option value="firstname_asc">Sort by Name (Ascending A-Z)</option>
+                    <option value="firstname_desc">Sort by Name (Descending Z-A)</option>
+                    <option value="establishment_asc" selected>Sort by Establishment (A-Z)</option>
+                    <option value="establishment_desc">Sort by Establishment (Z-A)</option>
                 </select>
                 <select class="filter-select" id="employmentFilter">
                     <option value="">All Employment Status</option>
@@ -1425,9 +1602,6 @@
             <div class="action-buttons-container">
                 <button class="add-employee-btn" onclick="openAddModal()">
                     ➕ Add Employee
-                </button>
-                <button class="change-password-btn" onclick="openPasswordModal()">
-                    🔑 Change Super Admin Password
                 </button>
             </div>
         </div>
@@ -1452,10 +1626,15 @@
                     <tr>
                         <th>Photo</th>
                         <th>Fullname</th>
-                        <th>Birthday & Age</th>
+                        <th>Birthday &amp; Age</th>
                         <th>Address</th>
-                        <th>Email & Contact</th>
-                        <th>Salary</th>
+                        <th>Email &amp; Contact</th>
+                        <th>Establishment</th>
+                        <th>Establishment Date</th>
+                        <th>Total Unit</th>
+                        <th>Target Per Half</th>
+                        <th>Total No. Per Half</th>
+                        <th>Reading Corner</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -1468,49 +1647,18 @@
         </div>
     </div>
 
+    <!-- Photo Lightbox -->
+    <div id="photoLightbox" class="lightbox" onclick="closeLightbox(event)">
+        <span class="lightbox-close" onclick="closeLightbox(null, true)">&times;</span>
+        <img id="lightboxImg" class="lightbox-img" src="" alt="Employee Photo">
+        <div id="lightboxName" class="lightbox-name"></div>
+    </div>
+
     <!-- Birthday Message -->
     <div id="birthdayMessage" class="birthday-message">
         🎉 Happy Birthday! 🎂
     </div>
 
-    <!-- Change Password Modal -->
-    <div id="passwordModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>🔑 Change Super Admin Password</h2>
-                <span class="close" onclick="closePasswordModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="passwordForm">
-                    <div class="form-group">
-                        <label for="currentPassword">Current Password:</label>
-                        <div class="password-input-container">
-                            <input type="password" id="currentPassword" placeholder="Enter current password" required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">👁️</button>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="newPassword">New Password:</label>
-                        <div class="password-input-container">
-                            <input type="password" id="newPassword" placeholder="Enter new password" required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">👁️</button>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="confirmPassword">Confirm New Password:</label>
-                        <div class="password-input-container">
-                            <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Cancel</button>
-                <button type="button" class="btn btn-success" onclick="changePassword()">Change Password</button>
-            </div>
-        </div>
-    </div>
 
     <!-- Add Employee Modal -->
     <div id="addModal" class="modal">
@@ -1521,17 +1669,26 @@
             </div>
             <div class="modal-body">
                 <form id="addForm">
-                    <div class="form-group">
-                        <label for="addPassword">Enter Password to Continue:</label>
-                        <div class="password-input-container">
-                            <input type="password" id="addPassword" placeholder="Enter password" required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('addPassword')">👁️</button>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="addAuthUsername">System Admin Username:</label>
+                            <input type="text" id="addAuthUsername" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addPassword">System Admin Password:</label>
+                            <div class="password-input-container">
+                                <input type="password" id="addPassword" placeholder="Enter password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('addPassword')">👁️</button>
+                            </div>
                         </div>
                     </div>
                     <div id="addFormFields" style="display: none;">
                         <div class="form-group">
                             <label for="addAvatarUrl">Avatar URL (Optional):</label>
                             <input type="url" id="addAvatarUrl" placeholder="Paste image URL" onchange="previewAvatar('add')">
+                            <label for="addAvatarFile" style="margin-top: 10px; display: block;">Or Browse Photo from Device (Optional):</label>
+                            <input type="file" id="addAvatarFile" accept="image/*" onchange="handleAvatarFile('add')">
+                            <div class="file-hint">⚠️ Recommended: use an image URL instead of uploading a file. Large files (&gt;300KB) may be rejected by the server.</div>
                             <div class="avatar-controls">
                                 <img id="addAvatarPreview" class="avatar-preview" src="" alt="Avatar Preview">
                                 <button type="button" class="use-default-btn" onclick="useDefaultAvatar('add')">Use Default Avatar</button>
@@ -1566,10 +1723,6 @@
                             <textarea id="addAddress" required></textarea>
                         </div>
                         <div class="form-row">
-                            <div class="form-group">
-                                <label for="addSalary">Salary:</label>
-                                <input type="number" id="addSalary" min="0" step="0.01" required>
-                            </div>
                             <div class="form-group">
                                 <label for="addGender">Gender:</label>
                                 <select id="addGender" required>
@@ -1607,12 +1760,32 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addEstablishment">Establishment:</label>
+                                <input type="text" id="addEstablishment" placeholder="Enter establishment">
+                            </div>
+                            <div class="form-group">
+                                <label for="addEstablishmentDate">Establishment Date:</label>
+                                <input type="date" id="addEstablishmentDate">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="addTargetPerHalf">Target Per Half:</label>
+                                <input type="text" id="addTargetPerHalf" placeholder="Enter target per half">
+                            </div>
+                            <div class="form-group">
+                                <label for="addTotalNoPerHalf">Total No. Per Half:</label>
+                                <input type="text" id="addTotalNoPerHalf" placeholder="Enter total no. per half">
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="validateAddPassword()">Continue</button>
+                <button type="button" class="btn btn-primary" onclick="validateAddAuth()">Continue</button>
                 <button type="button" class="btn btn-success" id="addSubmitBtn" onclick="submitAdd()" style="display: none;">Add Employee</button>
             </div>
         </div>
@@ -1628,35 +1801,16 @@
             <div class="modal-body">
                 <form id="editForm">
                     <div id="editAuthSection">
-                        <div class="form-group">
-                            <label for="editAuthType">Authentication Type:</label>
-                            <select id="editAuthType" onchange="toggleEditAuth()">
-                                <option value="">Select Authentication Type</option>
-                                <option value="superadmin">Super Admin</option>
-                                <option value="blhadmin">Employee Account</option>
-                            </select>
-                        </div>
-                        <div id="superAdminAuth" style="display: none;">
+                        <div class="form-row">
                             <div class="form-group">
-                                <label for="editSuperPassword">Super Admin Password:</label>
-                                <div class="password-input-container">
-                                    <input type="password" id="editSuperPassword" placeholder="Enter super admin password">
-                                    <button type="button" class="password-toggle" onclick="togglePassword('editSuperPassword')">👁️</button>
-                                </div>
+                                <label for="editAuthUsername">Username:</label>
+                                <input type="text" id="editAuthUsername" placeholder="Enter username">
                             </div>
-                        </div>
-                        <div id="blhAdminAuth" style="display: none;">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editBLHUsername">Username:</label>
-                                    <input type="text" id="editBLHUsername" placeholder="Enter username">
-                                </div>
-                                <div class="form-group">
-                                    <label for="editBLHPassword">Password:</label>
-                                    <div class="password-input-container">
-                                        <input type="password" id="editBLHPassword" placeholder="Enter password">
-                                        <button type="button" class="password-toggle" onclick="togglePassword('editBLHPassword')">👁️</button>
-                                    </div>
+                            <div class="form-group">
+                                <label for="editAuthPassword">Password:</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="editAuthPassword" placeholder="Enter password">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('editAuthPassword')">👁️</button>
                                 </div>
                             </div>
                         </div>
@@ -1665,6 +1819,9 @@
                         <div class="form-group">
                             <label for="editAvatarUrl">Avatar URL (Optional):</label>
                             <input type="url" id="editAvatarUrl" placeholder="Paste image URL" onchange="previewAvatar('edit')">
+                            <label for="editAvatarFile" style="margin-top: 10px; display: block;">Or Browse Photo from Device (Optional):</label>
+                            <input type="file" id="editAvatarFile" accept="image/*" onchange="handleAvatarFile('edit')">
+                            <div class="file-hint">⚠️ Recommended: use an image URL instead of uploading a file. Large files (&gt;300KB) may be rejected by the server.</div>
                             <div class="avatar-controls">
                                 <img id="editAvatarPreview" class="avatar-preview" src="" alt="Avatar Preview">
                                 <button type="button" class="use-default-btn" onclick="useDefaultAvatar('edit')">Use Default Avatar</button>
@@ -1699,11 +1856,6 @@
                             <textarea id="editAddress" required></textarea>
                         </div>
                         <div class="form-row">
-                            <div class="form-group">
-                                <label for="editSalary">Salary:</label>
-                                <input type="number" id="editSalary" min="0" step="0.01" required>
-                                <div class="field-info" id="editSalaryInfo" style="display: none;">Only Super Admin can edit this field</div>
-                            </div>
                             <div class="form-group">
                                 <label for="editGender">Gender:</label>
                                 <select id="editGender" required>
@@ -1742,6 +1894,40 @@
                                     <input type="password" id="editUserPassword" required>
                                     <button type="button" class="password-toggle" onclick="togglePassword('editUserPassword')">👁️</button>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editEstablishment">Establishment:</label>
+                                <input type="text" id="editEstablishment" placeholder="Enter establishment">
+                            </div>
+                            <div class="form-group">
+                                <label for="editEstablishmentDate">Establishment Date:</label>
+                                <input type="date" id="editEstablishmentDate" disabled>
+                                <div class="field-info" style="display:block;">🔒 Auto-filled from BLHLocation</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editTargetPerHalf">Target Per Half:</label>
+                                <input type="text" id="editTargetPerHalf" disabled>
+                                <div class="field-info" style="display:block;">🔒 Auto-filled from BLHLocation</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editTotalNoPerHalf">Total No. Per Half:</label>
+                                <input type="text" id="editTotalNoPerHalf" disabled>
+                                <div class="field-info" style="display:block;">🔒 Auto-filled from BLHLocation</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editTotalUnit">Total Unit:</label>
+                                <input type="text" id="editTotalUnit" disabled>
+                                <div class="field-info" style="display:block;">🔒 Auto-filled from BLHLocation</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editRCDate">📚 Reading Corner Date Established:</label>
+                                <input type="text" id="editRCDate" placeholder="e.g. January 1, 2024">
                             </div>
                         </div>
                     </div>
@@ -1817,181 +2003,210 @@
 
     <script>
         // ============================================================
-        //  STATIC EMPLOYEE DATA (no Firebase, no external database)
+        //  SUPABASE CONFIGURATION (BLHAdministrator table)
         // ============================================================
+        const SUPABASE_URL = 'https://dxponooqjhegdcktptzn.supabase.co/rest/v1/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4cG9ub29xamhlZ2Rja3RwdHpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxODc4NDgsImV4cCI6MjA5NDc2Mzg0OH0.2SxTJlaRQF4gPOXZqK6kLzrTVfByOv8tDontEeBxu0w';
+        const SUPABASE_TABLE = 'BLHAdministrator';
+        const LOCATION_TABLE = 'BLHLocation';
+        const RC_TABLE       = 'BLHRC';
+
+        // Lookup map: BLHLocationName → location row data (populated on load)
+        let locationLookup = {};
+        // Lookup map: BLHLocation → { blhrcLocation, dateEstablished } (populated on load)
+        let rcLookup = {};
+
+        // Maximum avatar size when uploading from device (300 KB in base64 chars ~= 409600 chars)
+        const MAX_AVATAR_B64_LENGTH = 409600;
+
+        function supabaseHeaders(extra) {
+            extra = extra || {};
+            return {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+        }
+
+        // ============================================================
+        //  SMART FETCH — auto-strips unknown columns on PGRST204
+        //  Retries up to MAX_RETRIES times, removing one unknown column per attempt.
+        // ============================================================
+        const MAX_RETRIES = 8;
+
+        async function smartFetch(url, options) {
+            let payload = options.body ? JSON.parse(options.body) : null;
+            const method = options.method || 'GET';
+
+            for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+                const fetchOptions = { ...options };
+                if (payload !== null) {
+                    fetchOptions.body = JSON.stringify(payload);
+                }
+
+                const response = await fetch(url, fetchOptions);
+
+                if (response.ok) {
+                    return response;
+                }
+
+                const errText = await response.text();
+
+                // Only attempt column-stripping for write operations on PGRST204
+                if (response.status === 400 && payload !== null) {
+                    let errObj = null;
+                    try { errObj = JSON.parse(errText); } catch (e) { /* ignore */ }
+
+                    if (errObj && errObj.code === 'PGRST204') {
+                        // Extract the column name from the error message
+                        // Message format: "Could not find the 'COLUMN_NAME' column of 'TABLE' in the schema cache"
+                        const colMatch = errObj.message && errObj.message.match(/Could not find the '([^']+)' column/i);
+                        if (colMatch && colMatch[1]) {
+                            const badCol = colMatch[1];
+                            if (Object.prototype.hasOwnProperty.call(payload, badCol)) {
+                                // Remove the unknown column and retry silently
+                                payload = { ...payload };
+                                delete payload[badCol];
+                                continue; // retry without that column
+                            }
+                        }
+                    }
+                }
+
+                // Non-recoverable error — throw with the original message
+                throw new Error('Supabase error (' + response.status + '): ' + errText);
+            }
+
+            throw new Error('Too many retries: could not complete the request after stripping unknown columns.');
+        }
+
+        // Convert a Supabase row (BLHAdministrator table) into the shape the UI uses
+        function rowToEmployee(row) {
+            return {
+                id: String(row.blhadmin_id),
+                avatar: row.profile_photo || null,
+                fullname: row.BLHAdminFullName || '',
+                middleName: row.middleName || '',
+                email: row.email || '',
+                phone: row.phone || '',
+                birthday: row.birthday || '',
+                hideBirthday: false,
+                address: row.BLHAdminAddress || '',
+                gender: row.gender || '',
+                jobDescription: row.jobDescription || '',
+                employmentStatus: row.employmentStatus || '',
+                username: row.username || '',
+                password: row.password || '',
+                establishment: row.hubDate || row.ESTABLISHMENT || row.establishment || ''
+            };
+        }
+
+        // Convert a UI employee object back into BLHAdministrator table columns.
+        // All optional / potentially missing columns are included here.
+        // If Supabase returns PGRST204 for any of them, smartFetch() will strip
+        // them automatically and retry — so no manual exclusion is needed.
+        function employeeToRow(emp) {
+            const row = {
+                BLHAdminFullName: emp.fullname,
+                email: emp.email,
+                phone: emp.phone,
+                birthday: emp.birthday,
+                BLHAdminAddress: emp.address,
+                gender: emp.gender,
+                jobDescription: emp.jobDescription,
+                employmentStatus: emp.employmentStatus,
+                username: emp.username,
+                password: emp.password,
+                profile_photo: emp.avatar || null,
+                hubDate: emp.establishment || null
+            };
+
+            // Remove keys where value is null to keep the payload clean
+            // (keeps empty strings for text columns but removes nulls for optional ones)
+            Object.keys(row).forEach(function(k) {
+                if (row[k] === null) delete row[k];
+            });
+
+            return row;
+        }
 
         // Default avatar shown when no photo URL is provided
         const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%231e40af'/><stop offset='100%' stop-color='%233b82f6'/></linearGradient></defs><rect width='100' height='100' fill='url(%23g)'/><circle cx='50' cy='40' r='18' fill='white'/><path d='M20 90 Q50 60 80 90 Z' fill='white'/></svg>";
 
-        let employees = [
-            {
-                id: '1',
-                avatar: 'https://i.pravatar.cc/150?img=12',
-                fullname: 'Maria Santos',
-                email: 'maria.santos@example.com',
-                phone: '+63 917 234 5678',
-                birthday: '1992-04-25',
-                hideBirthday: false,
-                address: '12 Mabini St, Quezon City, Philippines',
-                salary: 28000,
-                gender: 'Female',
-                jobDescription: 'HR Officer',
-                employmentStatus: 'Casual',
-                username: 'msantos',
-                password: 'pass1234'
-            },
-            {
-                id: '2',
-                avatar: 'https://i.pravatar.cc/150?img=33',
-                fullname: 'Juan Dela Cruz',
-                email: 'juan.delacruz@example.com',
-                phone: '+63 918 345 6789',
-                birthday: '1988-07-10',
-                hideBirthday: false,
-                address: '45 Rizal Ave, Makati, Philippines',
-                salary: 35000,
-                gender: 'Male',
-                jobDescription: 'Operations Manager',
-                employmentStatus: 'Active',
-                username: 'jdelacruz',
-                password: 'pass1234'
-            },
-            {
-                id: '3',
-                avatar: 'https://i.pravatar.cc/150?img=47',
-                fullname: 'Ana Reyes',
-                email: 'ana.reyes@example.com',
-                phone: '+63 919 456 7890',
-                birthday: '1995-12-03',
-                hideBirthday: false,
-                address: '7 Bonifacio St, Pasig, Philippines',
-                salary: 22000,
-                gender: 'Female',
-                jobDescription: 'Marketing Specialist',
-                employmentStatus: 'Job Order',
-                username: 'areyes',
-                password: 'pass1234'
-            },
-            {
-                id: '4',
-                avatar: 'https://i.pravatar.cc/150?img=53',
-                fullname: 'Carlos Mendoza',
-                email: 'carlos.mendoza@example.com',
-                phone: '+63 920 567 8901',
-                birthday: '1985-02-18',
-                hideBirthday: true,
-                address: '99 Aguinaldo St, Taguig, Philippines',
-                salary: 40000,
-                gender: 'Male',
-                jobDescription: 'IT Administrator',
-                employmentStatus: 'Active',
-                username: 'cmendoza',
-                password: 'pass1234'
-            },
-            {
-                id: '5',
-                avatar: 'https://i.pravatar.cc/150?img=68',
-                fullname: 'Liza Garcia',
-                email: 'liza.garcia@example.com',
-                phone: '+63 921 678 9012',
-                birthday: '1993-09-22',
-                hideBirthday: false,
-                address: '23 Luna St, Mandaluyong, Philippines',
-                salary: 26500,
-                gender: 'Female',
-                jobDescription: 'Accountant',
-                employmentStatus: 'Casual',
-                username: 'lgarcia',
-                password: 'pass1234'
-            },
-            {
-                id: '6',
-                avatar: 'https://i.pravatar.cc/150?img=15',
-                fullname: 'Mark Tan',
-                email: 'mark.tan@example.com',
-                phone: '+63 922 789 0123',
-                birthday: '1990-04-30',
-                hideBirthday: false,
-                address: '88 Del Pilar St, Caloocan, Philippines',
-                salary: 30000,
-                gender: 'Male',
-                jobDescription: 'Customer Service Lead',
-                employmentStatus: 'Job Order',
-                username: 'mtan',
-                password: 'pass1234'
-            },
-            {
-                id: '7',
-                avatar: 'https://i.pravatar.cc/150?img=20',
-                fullname: 'Grace Lim',
-                email: 'grace.lim@example.com',
-                phone: '+63 923 890 1234',
-                birthday: '1987-11-08',
-                hideBirthday: false,
-                address: '5 Quirino Highway, Manila, Philippines',
-                salary: 32000,
-                gender: 'Female',
-                jobDescription: 'Project Coordinator',
-                employmentStatus: 'Active',
-                username: 'glim',
-                password: 'pass1234'
-            }
-        ];
-
+        let employees = [];
         let filteredEmployees = [];
         let currentEditId = null;
         let currentDeleteId = null;
         let isEditingSuperAdmin = false;
-        let systemPassword = 'blhadmin2026'; // Default super admin password
-        let nextId = employees.length + 1;
-
-        // ============================================================
-        //  PASSWORD CHANGE
-        // ============================================================
-        window.openPasswordModal = function() {
-            document.getElementById('passwordModal').style.display = 'block';
-            document.getElementById('passwordForm').reset();
-        };
-
-        window.closePasswordModal = function() {
-            document.getElementById('passwordModal').style.display = 'none';
-        };
-
-        window.changePassword = function() {
-            const currentPassword = document.getElementById('currentPassword').value;
-            const newPassword = document.getElementById('newPassword').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-
-            if (currentPassword !== systemPassword) {
-                showToast('Current password is incorrect!', 'error');
-                return;
-            }
-            if (newPassword.length < 6) {
-                showToast('New password must be at least 6 characters long!', 'error');
-                return;
-            }
-            if (newPassword !== confirmPassword) {
-                showToast('New password and confirmation do not match!', 'error');
-                return;
-            }
-
-            systemPassword = newPassword;
-            showToast('Password changed successfully!', 'success');
-            closePasswordModal();
-        };
+        let systemPassword      = 'blhadmin2026'; // System administrator password
+        let systemAdminUsername = 'admin';         // System administrator username
 
         // ============================================================
         //  AVATAR HELPERS
         // ============================================================
+        // Holds base64 data URLs for photos browsed/uploaded from the device
+        let avatarFileData = { add: null, edit: null };
+
         function convertGoogleDriveUrl(url) {
             if (!url) return null;
             const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
             if (driveMatch) {
                 const fileId = driveMatch[1];
-                return `https://drive.google.com/uc?export=view&id=${fileId}`;
+                return 'https://drive.google.com/uc?export=view&id=' + fileId;
             }
             return url;
         }
+
+        window.handleAvatarFile = function(mode) {
+            const fileInput = document.getElementById(mode + 'AvatarFile');
+            const preview = document.getElementById(mode + 'AvatarPreview');
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Please choose a valid image file.', 'error');
+                fileInput.value = '';
+                return;
+            }
+
+            // Warn if file is too large (> ~225 KB original ≈ 300 KB base64)
+            if (file.size > 225 * 1024) {
+                showToast(
+                    'Warning: This image is large (' + (file.size / 1024).toFixed(0) + ' KB). ' +
+                    'Consider using an image URL instead to avoid server errors.',
+                    'warning'
+                );
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const b64 = e.target.result;
+
+                // Hard block: if base64 string is too long, refuse and suggest URL
+                if (b64.length > MAX_AVATAR_B64_LENGTH) {
+                    showToast(
+                        'Image is too large to store directly. Please paste an image URL (e.g. Google Drive, Imgur) instead.',
+                        'error'
+                    );
+                    fileInput.value = '';
+                    avatarFileData[mode] = null;
+                    preview.src = DEFAULT_AVATAR;
+                    return;
+                }
+
+                avatarFileData[mode] = b64;
+                preview.src = b64;
+                // Clear the URL field so the browsed photo takes priority
+                document.getElementById(mode + 'AvatarUrl').value = '';
+                showToast('Photo selected successfully!', 'success');
+            };
+            reader.onerror = function() {
+                showToast('Could not read the selected file.', 'error');
+            };
+            reader.readAsDataURL(file);
+        };
 
         window.previewAvatar = function(mode) {
             const urlInput = document.getElementById(mode + 'AvatarUrl');
@@ -1999,6 +2214,10 @@
 
             const url = urlInput.value.trim();
             if (url) {
+                // Typing a URL takes priority over a previously browsed file
+                avatarFileData[mode] = null;
+                document.getElementById(mode + 'AvatarFile').value = '';
+
                 const convertedUrl = convertGoogleDriveUrl(url);
                 const testImg = new Image();
                 testImg.onload = function() {
@@ -2016,29 +2235,71 @@
 
         window.useDefaultAvatar = function(mode) {
             document.getElementById(mode + 'AvatarUrl').value = '';
+            document.getElementById(mode + 'AvatarFile').value = '';
+            avatarFileData[mode] = null;
             document.getElementById(mode + 'AvatarPreview').src = DEFAULT_AVATAR;
         };
 
         // ============================================================
+        //  CLIPBOARD COPY
+        // ============================================================
+        window.copyToClipboard = function(text, btn) {
+            function onSuccess() {
+                const original = btn.textContent;
+                btn.textContent = '✓';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = '📋';
+                    btn.classList.remove('copied');
+                }, 1500);
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(onSuccess).catch(function() {
+                    fallbackCopy(text, btn, onSuccess);
+                });
+            } else {
+                fallbackCopy(text, btn, onSuccess);
+            }
+        };
+
+        function fallbackCopy(text, btn, onSuccess) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                onSuccess();
+            } catch (e) {
+                showToast('Could not copy to clipboard.', 'error');
+            }
+        }
+
+        // ============================================================
         //  TOASTS
         // ============================================================
-        function showToast(message, type = 'info') {
+        function showToast(message, type) {
+            if (type === undefined) type = 'info';
             const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
+            toast.className = 'toast ' + type;
 
             const icon = type === 'success' ? '✅' :
                          type === 'error' ? '❌' :
                          type === 'warning' ? '⚠️' : 'ℹ️';
 
-            toast.innerHTML = `${icon} ${message}`;
+            toast.innerHTML = icon + ' ' + message;
             document.body.appendChild(toast);
 
-            setTimeout(() => {
+            setTimeout(function() {
                 toast.style.animation = 'toastSlideOut 0.3s ease-out forwards';
-                setTimeout(() => {
+                setTimeout(function() {
                     if (toast.parentNode) toast.parentNode.removeChild(toast);
                 }, 300);
-            }, 3000);
+            }, 4000);
         }
 
         // ============================================================
@@ -2074,11 +2335,6 @@
             return dateObj.toISOString().split('T')[0];
         }
 
-        function formatSalary(value) {
-            const num = Number(value) || 0;
-            return '₱ ' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
         function isBirthday(birthday) {
             if (!birthday) return false;
             const birthDate = new Date(birthday);
@@ -2095,41 +2351,96 @@
             return today.getMonth() === birthDate.getMonth();
         }
 
+        // ============================================================
+        //  PHOTO LIGHTBOX
+        // ============================================================
+        window.openLightbox = function(src, name) {
+            const lb = document.getElementById('photoLightbox');
+            const img = document.getElementById('lightboxImg');
+            const nameEl = document.getElementById('lightboxName');
+            img.src = src;
+            nameEl.textContent = name || '';
+            lb.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeLightbox = function(e, force) {
+            if (!force && e && e.target !== document.getElementById('photoLightbox')) return;
+            const lb = document.getElementById('photoLightbox');
+            lb.classList.remove('open');
+            document.body.style.overflow = '';
+        };
+
+        // Close lightbox on Escape (merged into existing keydown listener below)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const lb = document.getElementById('photoLightbox');
+                if (lb && lb.classList.contains('open')) {
+                    closeLightbox(null, true);
+                }
+            }
+        });
+
+        // ============================================================
+        //  ENHANCED CONFETTI
+        // ============================================================
         function createConfetti() {
-            const colors = ['#fbbf24', '#f59e0b', '#3b82f6', '#10b981', '#ef4444'];
-            for (let i = 0; i < 100; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'confetti';
-                confetti.style.left = Math.random() * 100 + 'vw';
-                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                const dur = (Math.random() * 3 + 2) + 's';
-                const delay = (Math.random() * 2) + 's';
-                confetti.style.animation = `confetti-fall ${dur} ${delay} ease-out forwards`;
-                document.body.appendChild(confetti);
-                setTimeout(() => {
-                    if (confetti.parentNode) confetti.parentNode.removeChild(confetti);
-                }, 5000);
+            const colors = [
+                '#fbbf24', '#f59e0b', '#f97316', '#ef4444',
+                '#3b82f6', '#6366f1', '#10b981', '#ec4899',
+                '#a855f7', '#ffffff'
+            ];
+            const anims = ['confetti-fall-left', 'confetti-fall-right', 'confetti-fall-straight'];
+            const shapes = ['2px', '50%', '0px']; // square, circle, diamond (rotated square)
+            const count = 160;
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+
+                const size = (Math.random() * 10 + 6) + 'px';  // 6–16 px
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                const anim  = anims[Math.floor(Math.random() * anims.length)];
+                const dur   = (Math.random() * 2.5 + 2.5).toFixed(2) + 's'; // 2.5–5 s
+                const delay = (Math.random() * 3).toFixed(2) + 's';           // 0–3 s
+
+                piece.style.cssText =
+                    'left:' + (Math.random() * 102 - 1).toFixed(1) + 'vw;' +
+                    'width:' + size + ';' +
+                    'height:' + size + ';' +
+                    'background:' + color + ';' +
+                    'border-radius:' + shape + ';' +
+                    'animation:' + anim + ' ' + dur + ' ' + delay + ' ease-in forwards;';
+
+                document.body.appendChild(piece);
+
+                // Remove after animation fully completes
+                const removeMsec = (parseFloat(dur) + parseFloat(delay)) * 1000 + 200;
+                setTimeout(function() {
+                    if (piece.parentNode) piece.parentNode.removeChild(piece);
+                }, removeMsec);
             }
         }
 
         function showBirthdayMessage(birthdayPeople) {
             const birthdayMessage = document.getElementById('birthdayMessage');
             if (birthdayPeople.length === 1) {
-                birthdayMessage.innerHTML = `🎉 Happy Birthday ${birthdayPeople[0].fullname}! 🎂`;
+                birthdayMessage.innerHTML = '🎉 Happy Birthday ' + birthdayPeople[0].fullname + '! 🎂';
             } else if (birthdayPeople.length === 2) {
-                birthdayMessage.innerHTML = `🎉 Happy Birthday ${birthdayPeople[0].fullname} & ${birthdayPeople[1].fullname}! 🎂`;
+                birthdayMessage.innerHTML = '🎉 Happy Birthday ' + birthdayPeople[0].fullname + ' &amp; ' + birthdayPeople[1].fullname + '! 🎂';
             } else if (birthdayPeople.length > 2) {
-                const names = birthdayPeople.map(p => p.fullname).join(', ');
-                birthdayMessage.innerHTML = `🎉 Happy Birthday ${names}! 🎂`;
+                const names = birthdayPeople.map(function(p) { return p.fullname; }).join(', ');
+                birthdayMessage.innerHTML = '🎉 Happy Birthday ' + names + '! 🎂';
             }
             birthdayMessage.style.display = 'block';
-            setTimeout(() => {
+            setTimeout(function() {
                 birthdayMessage.style.display = 'none';
             }, 4000);
         }
 
         function checkBirthdays() {
-            const birthdayPeople = employees.filter(p => isBirthday(p.birthday));
+            const birthdayPeople = employees.filter(function(p) { return isBirthday(p.birthday); });
             if (birthdayPeople.length > 0) {
                 createConfetti();
                 showBirthdayMessage(birthdayPeople);
@@ -2161,10 +2472,10 @@
             table.style.display = 'table';
             noResults.style.display = 'none';
 
-            data.forEach((person, index) => {
+            data.forEach(function(person, index) {
                 const row = document.createElement('tr');
                 row.classList.add('fade-in');
-                row.style.animationDelay = `${index * 0.05}s`;
+                row.style.animationDelay = (index * 0.05) + 's';
 
                 if (isBirthday(person.birthday)) {
                     row.classList.add('birthday-row');
@@ -2175,35 +2486,88 @@
 
                 const birthdayDisplay = person.hideBirthday ?
                     '<div class="birthday-age"><div class="birthday">Not Available</div><div class="age">Not Available</div></div>' :
-                    `<div class="birthday-age"><div class="birthday">${formatDate(person.birthday)}</div><div class="age">${calculateAge(person.birthday)} years old</div></div>`;
+                    '<div class="birthday-age"><div class="birthday">' + formatDate(person.birthday) + '</div><div class="age">' + calculateAge(person.birthday) + ' years old</div></div>';
 
-                row.innerHTML = `
-                    <td><img src="${avatarUrl}" alt="${person.fullname || 'Employee'}" class="${avatarClass}" onerror="this.src='${DEFAULT_AVATAR}'"></td>
-                    <td>
-                        <div class="fullname-info">
-                            <div class="fullname">${person.fullname || 'N/A'}</div>
-                            <div class="job-employment">
-                                <div class="job-description">${person.jobDescription || 'N/A'}</div>
-                                <div class="employment-status">${person.employmentStatus || 'N/A'}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td>${birthdayDisplay}</td>
-                    <td><div class="address">${person.address || 'N/A'}</div></td>
-                    <td>
-                        <div class="contact-info">
-                            <div>📧 ${person.email || 'N/A'}</div>
-                            <div>📞 ${person.phone || 'N/A'}</div>
-                        </div>
-                    </td>
-                    <td><div class="salary-amount">${formatSalary(person.salary)}</div></td>
-                    <td>
-                        <div class="action-buttons">
-                            <button class="edit-btn" onclick="openEditModal('${person.id}')" title="Edit Employee">✏️</button>
-                            <button class="delete-btn" onclick="openDeleteModal('${person.id}')" title="Delete Employee">🗑️</button>
-                        </div>
-                    </td>
-                `;
+                // Look up location data from BLHLocation table
+                const loc = locationLookup[person.establishment] || {};
+                // Look up Reading Corner data from BLHRC table
+                const rc  = rcLookup[person.establishment] || {};
+
+                // Escape single-quotes in name so it's safe inside onclick attribute
+                const safeName = (person.fullname || 'Employee').replace(/'/g, '&#39;');
+                const safeUrl  = avatarUrl.replace(/'/g, '&#39;');
+
+                // ---- Build copy buttons for email and phone ----
+                // Escape values for safe use in onclick attributes
+                const safeEmail = (person.email || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safePhone = (person.phone || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                const emailCopyBtn = person.email
+                    ? '<button class="copy-btn" onclick="copyToClipboard(\'' + safeEmail + '\', this)" title="Copy email">📋</button>'
+                    : '';
+                const phoneCopyBtn = person.phone
+                    ? '<button class="copy-btn" onclick="copyToClipboard(\'' + safePhone + '\', this)" title="Copy phone number">📋</button>'
+                    : '';
+
+                // ---- Build Reading Corner cell ----
+                // BLHRC and BLHRC_DateEstablishes come from the BLHLocation row (loc),
+                // not from the separate BLHRC table.
+                const rcStatus = loc.blhrc || '';
+                const rcDate   = loc.blhrcDateEstablished || '';
+                // Determine badge class: red for "Not Equipped", green otherwise
+                const rcNameClass = (rcStatus.toLowerCase() === 'not equipped')
+                    ? 'rc-name not-equipped'
+                    : 'rc-name';
+                // Show the date value as-is if it's already "N/A", otherwise try to format it
+                function formatRcDate(val) {
+                    if (!val || val.trim() === '' || val.trim().toUpperCase() === 'N/A') return 'N/A';
+                    const parsed = new Date(val);
+                    if (!isNaN(parsed)) {
+                        return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                    }
+                    return val; // return raw string if not parseable (e.g. "May 9, 2025")
+                }
+                let rcCell;
+                if (rcStatus) {
+                    rcCell =
+                        '<div class="' + rcNameClass + '">' + rcStatus + '</div>' +
+                        '<div class="rc-date">' + formatRcDate(rcDate) + '</div>';
+                } else {
+                    rcCell = '<div class="rc-status not-equipped">N/A</div>';
+                }
+
+                row.innerHTML =
+                    '<td><img src="' + avatarUrl + '" alt="' + safeName + '" class="' + avatarClass + '" title="Click to view photo" style="cursor:zoom-in;" onclick="openLightbox(\'' + safeUrl + '\',\'' + safeName + '\')" onerror="this.src=\'' + DEFAULT_AVATAR + '\'"></td>' +
+                    '<td>' +
+                        '<div class="fullname-info">' +
+                            '<div class="fullname">' + (person.fullname || 'N/A') + '</div>' +
+                            '<div class="job-employment">' +
+                                '<div class="job-description">' + (person.jobDescription || 'N/A') + '</div>' +
+                                '<div class="employment-status">' + (person.employmentStatus || 'N/A') + '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</td>' +
+                    '<td>' + birthdayDisplay + '</td>' +
+                    '<td><div class="address">' + (person.address || 'N/A') + '</div></td>' +
+                    '<td>' +
+                        '<div class="contact-info">' +
+                            '<div>📧 ' + (person.email || 'N/A') + emailCopyBtn + '</div>' +
+                            '<div>📞 ' + (person.phone || 'N/A') + phoneCopyBtn + '</div>' +
+                        '</div>' +
+                    '</td>' +
+                    '<td><div class="establishment">' + (person.establishment || 'N/A') + '</div></td>' +
+                    '<td><div class="establishment-date">' + (loc.establishmentDate ? formatDate(loc.establishmentDate) : 'N/A') + '</div></td>' +
+                    '<td><div class="total-unit">' + (loc.totalUnit != null ? loc.totalUnit : 'N/A') + '</div></td>' +
+                    '<td><div class="target-per-half">' + (loc.targetPerHalf != null ? loc.targetPerHalf : 'N/A') + '</div></td>' +
+                    '<td><div class="total-no-per-half">' + (loc.totalNoPerHalf != null ? loc.totalNoPerHalf : 'N/A') + '</div></td>' +
+                    '<td><div class="reading-corner">' + rcCell + '</div></td>' +
+                    '<td>' +
+                        '<div class="action-buttons">' +
+                            '<button class="edit-btn" onclick="openEditModal(\'' + person.id + '\')" title="Edit Employee">✏️</button>' +
+                            '<button class="delete-btn" onclick="openDeleteModal(\'' + person.id + '\')" title="Delete Employee">🗑️</button>' +
+                        '</div>' +
+                    '</td>';
+
                 tableBody.appendChild(row);
             });
 
@@ -2214,39 +2578,45 @@
         }
 
         function sortEmployees(data, sortType) {
-            return data.sort((a, b) => {
-                if (sortType === 'firstname') {
+            return data.sort(function(a, b) {
+                if (sortType === 'firstname_asc' || sortType === 'firstname') {
                     const firstNameA = getFirstName(a.fullname || '').toLowerCase();
                     const firstNameB = getFirstName(b.fullname || '').toLowerCase();
                     return firstNameA.localeCompare(firstNameB);
-                } else if (sortType === 'salaryHigh') {
-                    return (Number(b.salary) || 0) - (Number(a.salary) || 0);
-                } else if (sortType === 'salaryLow') {
-                    return (Number(a.salary) || 0) - (Number(b.salary) || 0);
+                } else if (sortType === 'firstname_desc') {
+                    const firstNameA = getFirstName(a.fullname || '').toLowerCase();
+                    const firstNameB = getFirstName(b.fullname || '').toLowerCase();
+                    return firstNameB.localeCompare(firstNameA);
+                } else if (sortType === 'establishment_asc') {
+                    return (a.establishment || '').localeCompare(b.establishment || '');
+                } else if (sortType === 'establishment_desc') {
+                    return (b.establishment || '').localeCompare(a.establishment || '');
                 }
                 return 0;
             });
         }
 
         function filterEmployees(searchTerm) {
-            let filtered = [...employees];
+            let filtered = employees.slice();
 
             const employmentFilter = document.getElementById('employmentFilter').value;
             if (employmentFilter) {
-                filtered = filtered.filter(emp => emp.employmentStatus === employmentFilter);
+                filtered = filtered.filter(function(emp) { return emp.employmentStatus === employmentFilter; });
             }
 
             if (searchTerm.trim()) {
                 const term = searchTerm.toLowerCase();
-                filtered = filtered.filter(emp => {
+                filtered = filtered.filter(function(emp) {
                     const fullname = (emp.fullname || '').toLowerCase();
                     const address = (emp.address || '').toLowerCase();
                     const email = (emp.email || '').toLowerCase();
                     const job = (emp.jobDescription || '').toLowerCase();
-                    return fullname.includes(term) ||
-                           address.includes(term) ||
-                           email.includes(term) ||
-                           job.includes(term);
+                    const hubDate = (emp.establishment || '').toLowerCase();
+                    return fullname.indexOf(term) !== -1 ||
+                           address.indexOf(term) !== -1 ||
+                           email.indexOf(term) !== -1 ||
+                           job.indexOf(term) !== -1 ||
+                           hubDate.indexOf(term) !== -1;
                 });
             }
 
@@ -2267,27 +2637,96 @@
             const loader = document.getElementById('pageLoader');
             if (loader) {
                 loader.classList.add('hide');
-                setTimeout(() => { loader.style.display = 'none'; }, 700);
+                setTimeout(function() { loader.style.display = 'none'; }, 700);
             }
         }
 
-        function loadEmployees() {
+        async function loadEmployees() {
             document.getElementById('loading').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('peopleTable').style.display = 'none';
+            document.getElementById('noResults').style.display = 'none';
 
-            // Show the full-screen loader for a moment so the animation is visible
-            setTimeout(() => {
+            try {
+                // Fetch all three tables in parallel
+                const [adminResp, locResp, rcResp] = await Promise.all([
+                    fetch(SUPABASE_URL + SUPABASE_TABLE + '?select=*', {
+                        method: 'GET',
+                        headers: supabaseHeaders()
+                    }),
+                    fetch(SUPABASE_URL + LOCATION_TABLE + '?select=*', {
+                        method: 'GET',
+                        headers: supabaseHeaders()
+                    }),
+                    fetch(SUPABASE_URL + RC_TABLE + '?select=*', {
+                        method: 'GET',
+                        headers: supabaseHeaders()
+                    })
+                ]);
+
+                if (!adminResp.ok) {
+                    const errText = await adminResp.text();
+                    throw new Error('Supabase error (' + adminResp.status + '): ' + errText);
+                }
+
+                // Build locationLookup map: BLHLocationName → { establishmentDate, totalUnit, targetPerHalf, totalNoPerHalf, blhrc, blhrcDateEstablished }
+                // BLHRC and BLHRC_DateEstablishes columns live inside the BLHLocation table itself.
+                if (locResp.ok) {
+                    const locRows = await locResp.json();
+                    locationLookup = {};
+                    locRows.forEach(function(loc) {
+                        const name = loc.BLHLocationName;
+                        if (name) {
+                            locationLookup[name] = {
+                                establishmentDate:   loc.BLHDateEstab || '',
+                                totalUnit:           loc.NumberofUnits != null ? loc.NumberofUnits : null,
+                                targetPerHalf:       loc.TargetPerHalf != null ? loc.TargetPerHalf : null,
+                                totalNoPerHalf:      loc.TotalNumberPerHalf != null ? loc.TotalNumberPerHalf : null,
+                                // Reading Corner fields from same BLHLocation row
+                                blhrc:               loc.BLHRC || '',
+                                blhrcDateEstablished: loc.BLHRC_DateEstablished || ''
+                            };
+                        }
+                    });
+                }
+
+                // rcLookup is kept for the edit-modal save flow (BLHRC table upsert).
+                // For display we now read directly from locationLookup above.
+                if (rcResp.ok) {
+                    const rcRows = await rcResp.json();
+                    rcLookup = {};
+                    rcRows.forEach(function(rc) {
+                        const key = rc.BLHLocation;
+                        if (key) {
+                            rcLookup[key] = {
+                                blhrcLocation:   rc.BLHLocation || '',
+                                dateEstablished: rc.BLHRC_DateEstablished || ''
+                            };
+                        }
+                    });
+                }
+
+                const rows = await adminResp.json();
+                employees = rows.map(rowToEmployee);
+
                 document.getElementById('loading').style.display = 'none';
                 const totalEl = document.getElementById('totalCount');
                 totalEl.textContent = employees.length;
                 bumpCount(totalEl);
 
-                const sorted = sortEmployees([...employees], 'firstname');
+                const sorted = sortEmployees(employees.slice(), 'establishment_asc');
                 renderTable(sorted);
                 bumpCount(document.getElementById('showingCount'));
                 checkBirthdays();
                 hidePageLoader();
                 showToast('Employee data loaded successfully!', 'success');
-            }, 1400);
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('errorText').textContent = error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+                hidePageLoader();
+                showToast('Error loading employee data: ' + error.message, 'error');
+            }
         }
 
         // ============================================================
@@ -2300,26 +2739,26 @@
             document.getElementById('addSubmitBtn').style.display = 'none';
             document.querySelector('#addModal .btn-primary').style.display = 'inline-flex';
             document.getElementById('addAvatarPreview').src = DEFAULT_AVATAR;
+            avatarFileData.add = null;
         };
 
         window.closeAddModal = function() {
             document.getElementById('addModal').style.display = 'none';
+            avatarFileData.add = null;
         };
 
         window.openEditModal = function(id) {
             currentEditId = id;
-            const emp = employees.find(a => a.id === id);
+            const emp = employees.find(function(a) { return a.id === id; });
             if (emp) {
                 document.getElementById('editModal').style.display = 'block';
                 document.getElementById('editForm').reset();
                 document.getElementById('editFormFields').style.display = 'none';
                 document.getElementById('editSubmitBtn').style.display = 'none';
                 document.querySelector('#editModal .btn-primary').style.display = 'inline-flex';
-                document.getElementById('editAuthType').value = '';
-                document.getElementById('superAdminAuth').style.display = 'none';
-                document.getElementById('blhAdminAuth').style.display = 'none';
                 document.getElementById('editAvatarPreview').src = DEFAULT_AVATAR;
                 isEditingSuperAdmin = false;
+                avatarFileData.edit = null;
             }
         };
 
@@ -2327,11 +2766,12 @@
             document.getElementById('editModal').style.display = 'none';
             currentEditId = null;
             isEditingSuperAdmin = false;
+            avatarFileData.edit = null;
         };
 
         window.openDeleteModal = function(id) {
             currentDeleteId = id;
-            const emp = employees.find(a => a.id === id);
+            const emp = employees.find(function(a) { return a.id === id; });
             if (emp) {
                 document.getElementById('deleteModal').style.display = 'block';
                 document.getElementById('deleteAuthType').value = '';
@@ -2363,24 +2803,24 @@
         // ============================================================
         //  ADD EMPLOYEE
         // ============================================================
-        window.validateAddPassword = function() {
+        window.validateAddAuth = function() {
+            const username = document.getElementById('addAuthUsername').value.trim();
             const password = document.getElementById('addPassword').value;
-            if (password === systemPassword) {
+            if (username === systemAdminUsername && password === systemPassword) {
                 document.getElementById('addFormFields').style.display = 'block';
                 document.getElementById('addSubmitBtn').style.display = 'inline-flex';
                 document.querySelector('#addModal .btn-primary').style.display = 'none';
-                showToast('Password validated! Please fill in the employee details.', 'success');
+                showToast('Authenticated! Please fill in the employee details.', 'success');
             } else {
-                showToast('Invalid password! Please try again.', 'error');
+                showToast('Invalid system administrator credentials!', 'error');
             }
         };
 
-        window.submitAdd = function() {
+        window.submitAdd = async function() {
             try {
-                const avatarUrl = document.getElementById('addAvatarUrl').value.trim();
+                const avatarUrl = avatarFileData.add || document.getElementById('addAvatarUrl').value.trim();
 
                 const newEmployee = {
-                    id: String(nextId++),
                     avatar: avatarUrl || null,
                     fullname: document.getElementById('addFullName').value,
                     email: document.getElementById('addEmail').value,
@@ -2388,12 +2828,15 @@
                     birthday: document.getElementById('addBirthday').value,
                     hideBirthday: document.getElementById('addHideBirthday').checked,
                     address: document.getElementById('addAddress').value,
-                    salary: parseFloat(document.getElementById('addSalary').value) || 0,
                     gender: document.getElementById('addGender').value,
                     jobDescription: document.getElementById('addJobDescription').value,
                     employmentStatus: document.getElementById('addEmploymentStatus').value,
                     username: document.getElementById('addUsername').value,
-                    password: document.getElementById('addUserPassword').value
+                    password: document.getElementById('addUserPassword').value,
+                    establishment: document.getElementById('addEstablishment').value,
+                    establishmentDate: document.getElementById('addEstablishmentDate').value,
+                    targetPerHalf: document.getElementById('addTargetPerHalf').value,
+                    totalNoPerHalf: document.getElementById('addTotalNoPerHalf').value
                 };
 
                 if (!newEmployee.fullname || !newEmployee.email || !newEmployee.phone ||
@@ -2404,7 +2847,17 @@
                     return;
                 }
 
-                employees.push(newEmployee);
+                const response = await smartFetch(SUPABASE_URL + SUPABASE_TABLE, {
+                    method: 'POST',
+                    headers: supabaseHeaders({ 'Prefer': 'return=representation' }),
+                    body: JSON.stringify(employeeToRow(newEmployee))
+                });
+
+                const inserted = await response.json();
+                if (Array.isArray(inserted) && inserted.length > 0) {
+                    employees.push(rowToEmployee(inserted[0]));
+                }
+
                 document.getElementById('totalCount').textContent = employees.length;
                 filterEmployees(document.getElementById('searchInput').value);
 
@@ -2418,62 +2871,71 @@
         // ============================================================
         //  EDIT EMPLOYEE
         // ============================================================
-        window.toggleEditAuth = function() {
-            const authType = document.getElementById('editAuthType').value;
-            document.getElementById('superAdminAuth').style.display = authType === 'superadmin' ? 'block' : 'none';
-            document.getElementById('blhAdminAuth').style.display = authType === 'blhadmin' ? 'block' : 'none';
-        };
-
         window.validateEditAuth = function() {
-            const authType = document.getElementById('editAuthType').value;
+            const username = document.getElementById('editAuthUsername').value.trim();
+            const password = document.getElementById('editAuthPassword').value;
 
-            if (authType === 'superadmin') {
-                const password = document.getElementById('editSuperPassword').value;
-                if (password === systemPassword) {
-                    isEditingSuperAdmin = true;
-                    showEditForm();
-                } else {
-                    showToast('Invalid super admin password!', 'error');
-                }
-            } else if (authType === 'blhadmin') {
-                const username = document.getElementById('editBLHUsername').value;
-                const password = document.getElementById('editBLHPassword').value;
-                const found = employees.find(a => a.username === username && a.password === password);
-                if (found) {
-                    isEditingSuperAdmin = false;
-                    showEditForm();
-                } else {
-                    showToast('Invalid employee credentials!', 'error');
-                }
+            if (!username || !password) {
+                showToast('Please enter both username and password!', 'warning');
+                return;
+            }
+
+            // System administrator → full edit rights
+            if (username === systemAdminUsername && password === systemPassword) {
+                isEditingSuperAdmin = true;
+                showEditForm();
+                return;
+            }
+
+            // Employee account → limited edit rights
+            const found = employees.find(function(a) {
+                return a.username === username && a.password === password;
+            });
+            if (found) {
+                isEditingSuperAdmin = false;
+                showEditForm();
             } else {
-                showToast('Please select an authentication type!', 'warning');
+                showToast('Invalid credentials!', 'error');
             }
         };
 
         function showEditForm() {
-            const emp = employees.find(a => a.id === currentEditId);
+            const emp = employees.find(function(a) { return a.id === currentEditId; });
             if (!emp) return;
 
             document.getElementById('editAvatarUrl').value = emp.avatar || '';
             document.getElementById('editAvatarPreview').src = emp.avatar ? convertGoogleDriveUrl(emp.avatar) : DEFAULT_AVATAR;
+            document.getElementById('editAvatarFile').value = '';
+            avatarFileData.edit = null;
             document.getElementById('editFullName').value = emp.fullname || '';
             document.getElementById('editEmail').value = emp.email || '';
             document.getElementById('editPhone').value = emp.phone || '';
             document.getElementById('editBirthday').value = formatDateForInput(emp.birthday);
             document.getElementById('editHideBirthday').checked = emp.hideBirthday || false;
             document.getElementById('editAddress').value = emp.address || '';
-            document.getElementById('editSalary').value = emp.salary || 0;
             document.getElementById('editGender').value = emp.gender || '';
             document.getElementById('editJobDescription').value = emp.jobDescription || '';
             document.getElementById('editEmploymentStatus').value = emp.employmentStatus || '';
             document.getElementById('editUsername').value = emp.username || '';
             document.getElementById('editUserPassword').value = emp.password || '';
+            document.getElementById('editEstablishment').value = emp.establishment || '';
+
+            // Read-only fields auto-filled from BLHLocation lookup
+            const editLoc = locationLookup[emp.establishment] || {};
+            document.getElementById('editEstablishmentDate').value = editLoc.establishmentDate ? formatDateForInput(editLoc.establishmentDate) : '';
+            document.getElementById('editTargetPerHalf').value    = editLoc.targetPerHalf  != null ? editLoc.targetPerHalf  : '';
+            document.getElementById('editTotalNoPerHalf').value   = editLoc.totalNoPerHalf != null ? editLoc.totalNoPerHalf : '';
+            document.getElementById('editTotalUnit').value        = editLoc.totalUnit      != null ? editLoc.totalUnit      : '';
+
+            // Reading Corner — editable, sourced from BLHRC table
+            const editRC = rcLookup[emp.establishment] || {};
+            document.getElementById('editRCDate').value = editRC.dateEstablished || '';
 
             // Field restrictions: only Super Admin can edit these
-            const restrictedFields = ['editSalary', 'editGender', 'editJobDescription', 'editEmploymentStatus'];
-            const infoFields = ['editSalaryInfo', 'editGenderInfo', 'editJobDescriptionInfo', 'editEmploymentStatusInfo'];
+            const restrictedFields = ['editGender', 'editJobDescription', 'editEmploymentStatus'];
+            const infoFields = ['editGenderInfo', 'editJobDescriptionInfo', 'editEmploymentStatusInfo'];
 
-            restrictedFields.forEach((fieldId, index) => {
+            restrictedFields.forEach(function(fieldId, index) {
                 const field = document.getElementById(fieldId);
                 const info = document.getElementById(infoFields[index]);
                 field.disabled = !isEditingSuperAdmin;
@@ -2486,9 +2948,9 @@
             showToast('Authentication successful! You can now edit the employee.', 'success');
         }
 
-        window.submitEdit = function() {
+        window.submitEdit = async function() {
             try {
-                const idx = employees.findIndex(a => a.id === currentEditId);
+                const idx = employees.findIndex(function(a) { return a.id === currentEditId; });
                 if (idx === -1) {
                     showToast('Employee not found!', 'error');
                     return;
@@ -2496,24 +2958,24 @@
                 const original = employees[idx];
 
                 if (!isEditingSuperAdmin) {
-                    const currentSalary = parseFloat(document.getElementById('editSalary').value) || 0;
                     const currentGender = document.getElementById('editGender').value;
                     const currentJob = document.getElementById('editJobDescription').value;
                     const currentEmployment = document.getElementById('editEmploymentStatus').value;
 
-                    if (currentSalary !== (Number(original.salary) || 0) ||
-                        currentGender !== (original.gender || '') ||
+                    if (currentGender !== (original.gender || '') ||
                         currentJob !== (original.jobDescription || '') ||
                         currentEmployment !== (original.employmentStatus || '')) {
-                        showToast('You cannot edit Salary, Gender, Job Description, or Employment Status!', 'error');
+                        showToast('You cannot edit Gender, Job Description, or Employment Status!', 'error');
                         return;
                     }
                 }
 
-                const avatarUrl = document.getElementById('editAvatarUrl').value.trim();
+                const avatarUrl = avatarFileData.edit || document.getElementById('editAvatarUrl').value.trim();
 
-                const updated = {
-                    ...original,
+                const newEstablishment = document.getElementById('editEstablishment').value;
+                const newRCDate        = document.getElementById('editRCDate').value.trim();
+
+                const updated = Object.assign({}, original, {
                     avatar: avatarUrl || null,
                     fullname: document.getElementById('editFullName').value,
                     email: document.getElementById('editEmail').value,
@@ -2522,17 +2984,65 @@
                     hideBirthday: document.getElementById('editHideBirthday').checked,
                     address: document.getElementById('editAddress').value,
                     username: document.getElementById('editUsername').value,
-                    password: document.getElementById('editUserPassword').value
-                };
+                    password: document.getElementById('editUserPassword').value,
+                    establishment: newEstablishment
+                    // establishmentDate, targetPerHalf, totalNoPerHalf, totalUnit
+                    // come from BLHLocation lookup — NOT stored on BLHAdministrator
+                });
 
                 if (isEditingSuperAdmin) {
-                    updated.salary = parseFloat(document.getElementById('editSalary').value) || 0;
                     updated.gender = document.getElementById('editGender').value;
                     updated.jobDescription = document.getElementById('editJobDescription').value;
                     updated.employmentStatus = document.getElementById('editEmploymentStatus').value;
                 }
 
-                employees[idx] = updated;
+                const response = await smartFetch(
+                    SUPABASE_URL + SUPABASE_TABLE + '?blhadmin_id=eq.' + encodeURIComponent(original.id),
+                    {
+                        method: 'PATCH',
+                        headers: supabaseHeaders({ 'Prefer': 'return=representation' }),
+                        body: JSON.stringify(employeeToRow(updated))
+                    }
+                );
+
+                const savedRows = await response.json();
+                if (Array.isArray(savedRows) && savedRows.length > 0) {
+                    employees[idx] = rowToEmployee(savedRows[0]);
+                } else {
+                    employees[idx] = updated;
+                }
+
+                // Save Reading Corner date to BLHRC table (upsert by BLHLocation)
+                if (newEstablishment) {
+                    const rcPayload = {
+                        BLHLocation:           newEstablishment,
+                        BLHRC_DateEstablished: newRCDate || null
+                    };
+                    // Try PATCH first (update existing); if 0 rows updated, POST to insert
+                    const rcPatch = await fetch(
+                        SUPABASE_URL + RC_TABLE + '?BLHLocation=eq.' + encodeURIComponent(newEstablishment),
+                        {
+                            method: 'PATCH',
+                            headers: supabaseHeaders({ 'Prefer': 'return=representation' }),
+                            body: JSON.stringify(rcPayload)
+                        }
+                    );
+                    const rcPatched = await rcPatch.json();
+                    if (!Array.isArray(rcPatched) || rcPatched.length === 0) {
+                        // No existing row — insert
+                        await fetch(SUPABASE_URL + RC_TABLE, {
+                            method: 'POST',
+                            headers: supabaseHeaders({ 'Prefer': 'return=minimal' }),
+                            body: JSON.stringify(rcPayload)
+                        });
+                    }
+                    // Update local rcLookup cache
+                    rcLookup[newEstablishment] = {
+                        blhrcLocation:   newEstablishment,
+                        dateEstablished: newRCDate || ''
+                    };
+                }
+
                 filterEmployees(document.getElementById('searchInput').value);
 
                 showToast('Employee updated successfully!', 'success');
@@ -2564,7 +3074,7 @@
             } else if (authType === 'blhadmin') {
                 const username = document.getElementById('deleteBLHUsername').value;
                 const password = document.getElementById('deleteBLHPassword').value;
-                const found = employees.find(a => a.username === username && a.password === password);
+                const found = employees.find(function(a) { return a.username === username && a.password === password; });
                 if (found) {
                     showDeleteConfirm();
                 } else {
@@ -2576,15 +3086,13 @@
         };
 
         function showDeleteConfirm() {
-            const emp = employees.find(a => a.id === currentDeleteId);
+            const emp = employees.find(function(a) { return a.id === currentDeleteId; });
             if (emp) {
-                document.getElementById('deleteAdminInfo').innerHTML = `
-                    <strong>Name:</strong> ${emp.fullname || 'N/A'}<br>
-                    <strong>Email:</strong> ${emp.email || 'N/A'}<br>
-                    <strong>Username:</strong> ${emp.username || 'N/A'}<br>
-                    <strong>Salary:</strong> ${formatSalary(emp.salary)}<br>
-                    <strong>Job Description:</strong> ${emp.jobDescription || 'N/A'}
-                `;
+                document.getElementById('deleteAdminInfo').innerHTML =
+                    '<strong>Name:</strong> ' + (emp.fullname || 'N/A') + '<br>' +
+                    '<strong>Email:</strong> ' + (emp.email || 'N/A') + '<br>' +
+                    '<strong>Username:</strong> ' + (emp.username || 'N/A') + '<br>' +
+                    '<strong>Job Description:</strong> ' + (emp.jobDescription || 'N/A');
                 document.getElementById('deleteConfirmSection').style.display = 'block';
                 document.getElementById('deleteSubmitBtn').style.display = 'inline-flex';
                 document.querySelector('#deleteModal .btn-primary').style.display = 'none';
@@ -2592,13 +3100,27 @@
             }
         }
 
-        window.submitDelete = function() {
+        window.submitDelete = async function() {
             try {
-                const idx = employees.findIndex(a => a.id === currentDeleteId);
+                const idx = employees.findIndex(function(a) { return a.id === currentDeleteId; });
                 if (idx === -1) {
                     showToast('Employee not found!', 'error');
                     return;
                 }
+
+                const response = await fetch(
+                    SUPABASE_URL + SUPABASE_TABLE + '?blhadmin_id=eq.' + encodeURIComponent(currentDeleteId),
+                    {
+                        method: 'DELETE',
+                        headers: supabaseHeaders()
+                    }
+                );
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error('Supabase error (' + response.status + '): ' + errText);
+                }
+
                 employees.splice(idx, 1);
                 document.getElementById('totalCount').textContent = employees.length;
                 filterEmployees(document.getElementById('searchInput').value);
@@ -2612,19 +3134,20 @@
         // ============================================================
         //  EVENT LISTENERS
         // ============================================================
-        document.getElementById('searchInput').addEventListener('input', (e) => {
+        document.getElementById('searchInput').addEventListener('input', function(e) {
             filterEmployees(e.target.value);
         });
 
-        document.getElementById('sortFilter').addEventListener('change', () => {
+        document.getElementById('sortFilter').addEventListener('change', function() {
             filterEmployees(document.getElementById('searchInput').value);
         });
 
-        document.getElementById('employmentFilter').addEventListener('change', () => {
+        document.getElementById('employmentFilter').addEventListener('change', function() {
             filterEmployees(document.getElementById('searchInput').value);
         });
 
-        document.addEventListener('click', (e) => {
+
+        document.addEventListener('click', function(e) {
             if (e.target.classList.contains('modal')) {
                 if (e.target.id === 'addModal') closeAddModal();
                 if (e.target.id === 'editModal') closeEditModal();
@@ -2633,21 +3156,21 @@
             }
         });
 
-        document.addEventListener('keydown', (e) => {
+        document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 if (document.getElementById('addModal').style.display === 'block') closeAddModal();
                 if (document.getElementById('editModal').style.display === 'block') closeEditModal();
                 if (document.getElementById('deleteModal').style.display === 'block') closeDeleteModal();
-                if (document.getElementById('passwordModal').style.display === 'block') closePasswordModal();
+                if (document.getElementById('passwordModal') && document.getElementById('passwordModal').style.display === 'block') closePasswordModal();
             }
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', function() {
             loadEmployees();
         });
 
         // Hide connection status badge after a short while
-        setTimeout(() => {
+        setTimeout(function() {
             const statusElement = document.getElementById('connectionStatus');
             if (statusElement) statusElement.style.display = 'none';
         }, 3000);
